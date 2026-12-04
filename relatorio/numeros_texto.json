@@ -1,0 +1,12 @@
+{
+ "n_imagens": "300",
+ "largura": "(166, 3160, 646)",
+ "altura": "(160, 4605, 500)",
+ "aspecto": "(0.56, 2.78)",
+ "nao_quadradas_pct": "75.7",
+ "modos": "{('teste', 'RGB'): 57, ('teste', 'RGBA'): 3, ('treino', 'P'): 4, ('treino', 'RGB'): 214, ('treino', 'RGBA'): 22}",
+ "execucoes": "115",
+ "tempo_total_min": "38.2",
+ "pior_cnn": "0.8377291825821238",
+ "melhor_mlp": "0.6892027863777089"
+}

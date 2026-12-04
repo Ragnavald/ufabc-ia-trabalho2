@@ -1,0 +1,8 @@
+Modelo,MAE vol. baixa,MAE vol. média,MAE vol. alta,Viés médio (prev. − real)
+Média do treino,0.919,0.476,0.193,+0.468
+Persistência (vol. últimos 5 pregões),0.458,0.336,0.476,-0.001
+HAR-RV (linear),0.517,0.207,0.291,+0.144
+HAR-RV + amplitude (linear),0.459,0.159,0.310,+0.082
+Regressão linear na janela,0.422,0.147,0.338,+0.054
+MLP,0.427,0.138,0.351,+0.050
+LSTM,0.546,0.141,0.295,+0.136

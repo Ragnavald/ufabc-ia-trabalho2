@@ -1,0 +1,27 @@
+# ambiente e caches
+.venv/
+venv/
+cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# artefatos de compilação do LaTeX (o PDF final é versionado)
+relatorio/*.log
+relatorio/*.blg
+relatorio/*.aux
+relatorio/*.bbl
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.xdv
+
+# material da disciplina (não é nosso para redistribuir)
+Aula 09.pdf
+Trabalho 2.pdf
+
+# editor / ferramentas locais
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

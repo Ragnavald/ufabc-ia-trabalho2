@@ -1,0 +1,116 @@
+115 execuções no total, 0 já prontas, 115 a rodar (torch 2.15.0+cpu, 6 threads)
+[  1/115] main     MLP referência             seed=0 | test acc=0.800 F1=0.689 | melhor época= 11 |    9.8s | total   0.2 min
+[  2/115] main     MLP referência             seed=1 | test acc=0.767 F1=0.661 | melhor época= 12 |    9.5s | total   0.4 min
+[  3/115] main     MLP referência             seed=2 | test acc=0.733 F1=0.632 | melhor época= 10 |    9.7s | total   0.5 min
+[  4/115] main     MLP referência             seed=3 | test acc=0.733 F1=0.660 | melhor época=  7 |    9.7s | total   0.7 min
+[  5/115] main     MLP referência             seed=4 | test acc=0.750 F1=0.676 | melhor época= 12 |    9.8s | total   0.9 min
+[  6/115] main     CNN referência             seed=0 | test acc=0.933 F1=0.909 | melhor época= 41 |   28.0s | total   1.4 min
+[  7/115] main     CNN referência             seed=1 | test acc=0.933 F1=0.872 | melhor época= 44 |   28.0s | total   1.9 min
+[  8/115] main     CNN referência             seed=2 | test acc=0.900 F1=0.838 | melhor época= 37 |   28.2s | total   2.4 min
+[  9/115] main     CNN referência             seed=3 | test acc=0.933 F1=0.860 | melhor época= 60 |   28.4s | total   3.0 min
+[ 10/115] main     CNN referência             seed=4 | test acc=0.917 F1=0.884 | melhor época= 53 |   28.1s | total   3.5 min
+[ 11/115] arch     MLP []                     seed=0 | test acc=0.750 F1=0.671 | melhor época= 11 |    0.8s | total   3.5 min
+[ 12/115] arch     MLP []                     seed=1 | test acc=0.783 F1=0.704 | melhor época= 11 |    0.9s | total   3.5 min
+[ 13/115] arch     MLP []                     seed=2 | test acc=0.667 F1=0.626 | melhor época=  2 |    0.9s | total   3.5 min
+[ 14/115] arch     MLP [256]                  seed=0 | test acc=0.767 F1=0.660 | melhor época= 15 |    5.1s | total   3.6 min
+[ 15/115] arch     MLP [256]                  seed=1 | test acc=0.783 F1=0.675 | melhor época= 13 |    5.1s | total   3.7 min
+[ 16/115] arch     MLP [256]                  seed=2 | test acc=0.750 F1=0.650 | melhor época= 11 |    5.2s | total   3.8 min
+[ 17/115] arch     MLP [512]                  seed=0 | test acc=0.800 F1=0.689 | melhor época= 11 |    9.4s | total   4.0 min
+[ 18/115] arch     MLP [512]                  seed=1 | test acc=0.733 F1=0.633 | melhor época= 11 |    9.3s | total   4.1 min
+[ 19/115] arch     MLP [512]                  seed=2 | test acc=0.733 F1=0.634 | melhor época= 11 |    9.3s | total   4.3 min
+[ 20/115] arch     MLP [1024,512,256]         seed=0 | test acc=0.850 F1=0.764 | melhor época= 24 |   19.0s | total   4.6 min
+[ 21/115] arch     MLP [1024,512,256]         seed=1 | test acc=0.750 F1=0.599 | melhor época=  7 |   18.9s | total   5.0 min
+[ 22/115] arch     MLP [1024,512,256]         seed=2 | test acc=0.767 F1=0.658 | melhor época= 11 |   18.7s | total   5.3 min
+[ 23/115] arch     MLP [512,256,128,64]       seed=0 | test acc=0.733 F1=0.636 | melhor época= 15 |   10.1s | total   5.5 min
+[ 24/115] arch     MLP [512,256,128,64]       seed=1 | test acc=0.817 F1=0.745 | melhor época= 16 |   10.0s | total   5.6 min
+[ 25/115] arch     MLP [512,256,128,64]       seed=2 | test acc=0.817 F1=0.775 | melhor época= 16 |    9.8s | total   5.8 min
+[ 26/115] arch     CNN [16,32]                seed=0 | test acc=0.917 F1=0.846 | melhor época= 52 |    9.4s | total   6.0 min
+[ 27/115] arch     CNN [16,32]                seed=1 | test acc=0.900 F1=0.774 | melhor época= 59 |    9.4s | total   6.2 min
+[ 28/115] arch     CNN [16,32]                seed=2 | test acc=0.900 F1=0.812 | melhor época= 58 |    9.4s | total   6.3 min
+[ 29/115] arch     CNN [32,64]                seed=0 | test acc=0.917 F1=0.834 | melhor época= 51 |   20.9s | total   6.7 min
+[ 30/115] arch     CNN [32,64]                seed=1 | test acc=0.917 F1=0.834 | melhor época= 54 |   21.1s | total   7.1 min
+[ 31/115] arch     CNN [32,64]                seed=2 | test acc=0.917 F1=0.846 | melhor época= 56 |   21.0s | total   7.5 min
+[ 32/115] arch     CNN [16,32,64]             seed=0 | test acc=0.917 F1=0.847 | melhor época= 58 |   11.5s | total   7.7 min
+[ 33/115] arch     CNN [16,32,64]             seed=1 | test acc=0.950 F1=0.911 | melhor época= 59 |   11.6s | total   8.0 min
+[ 34/115] arch     CNN [16,32,64]             seed=2 | test acc=0.917 F1=0.858 | melhor época= 52 |   11.5s | total   8.2 min
+[ 35/115] arch     CNN [64,128,256]           seed=0 | test acc=0.933 F1=0.898 | melhor época= 36 |   74.9s | total   9.6 min
+[ 36/115] arch     CNN [64,128,256]           seed=1 | test acc=0.967 F1=0.936 | melhor época= 44 |   74.0s | total  10.9 min
+[ 37/115] arch     CNN [64,128,256]           seed=2 | test acc=0.950 F1=0.923 | melhor época= 48 |   74.0s | total  12.3 min
+[ 38/115] arch     CNN [32,64,128,256]        seed=0 | test acc=0.917 F1=0.875 | melhor época= 33 |   33.0s | total  12.9 min
+[ 39/115] arch     CNN [32,64,128,256]        seed=1 | test acc=0.967 F1=0.936 | melhor época= 31 |   33.4s | total  13.5 min
+[ 40/115] arch     CNN [32,64,128,256]        seed=2 | test acc=0.900 F1=0.859 | melhor época= 60 |   33.3s | total  14.2 min
+[ 41/115] arch     CNN [32,64,128] x2 conv    seed=0 | test acc=0.900 F1=0.855 | melhor época= 24 |   66.2s | total  15.4 min
+[ 42/115] arch     CNN [32,64,128] x2 conv    seed=1 | test acc=0.933 F1=0.848 | melhor época= 35 |   66.4s | total  16.6 min
+[ 43/115] arch     CNN [32,64,128] x2 conv    seed=2 | test acc=0.950 F1=0.896 | melhor época= 59 |   66.1s | total  17.8 min
+[ 44/115] optim    MLP sgd                    seed=0 | test acc=0.817 F1=0.702 | melhor época= 10 |    5.8s | total  17.9 min
+[ 45/115] optim    MLP sgd                    seed=1 | test acc=0.750 F1=0.643 | melhor época= 11 |    5.7s | total  18.0 min
+[ 46/115] optim    MLP sgd                    seed=2 | test acc=0.800 F1=0.689 | melhor época= 12 |    5.7s | total  18.1 min
+[ 47/115] optim    MLP sgdm                   seed=0 | test acc=0.833 F1=0.716 | melhor época=  6 |    6.9s | total  18.3 min
+[ 48/115] optim    MLP sgdm                   seed=1 | test acc=0.667 F1=0.581 | melhor época=  7 |    6.9s | total  18.4 min
+[ 49/115] optim    MLP sgdm                   seed=2 | test acc=0.717 F1=0.620 | melhor época=  8 |    7.0s | total  18.5 min
+[ 50/115] optim    MLP rmsprop                seed=0 | test acc=0.817 F1=0.706 | melhor época= 10 |    8.2s | total  18.7 min
+[ 51/115] optim    MLP rmsprop                seed=1 | test acc=0.783 F1=0.710 | melhor época=  4 |    8.2s | total  18.8 min
+[ 52/115] optim    MLP rmsprop                seed=2 | test acc=0.683 F1=0.634 | melhor época=  5 |    8.2s | total  18.9 min
+[ 53/115] optim    CNN sgd                    seed=0 | test acc=0.933 F1=0.883 | melhor época= 47 |   27.4s | total  19.5 min
+[ 54/115] optim    CNN sgd                    seed=1 | test acc=0.917 F1=0.869 | melhor época= 53 |   27.6s | total  20.0 min
+[ 55/115] optim    CNN sgd                    seed=2 | test acc=0.900 F1=0.820 | melhor época= 58 |   27.7s | total  20.5 min
+[ 56/115] optim    CNN sgdm                   seed=0 | test acc=0.917 F1=0.850 | melhor época= 42 |   27.5s | total  21.0 min
+[ 57/115] optim    CNN sgdm                   seed=1 | test acc=0.900 F1=0.814 | melhor época= 50 |   27.4s | total  21.5 min
+[ 58/115] optim    CNN sgdm                   seed=2 | test acc=0.900 F1=0.846 | melhor época= 58 |   27.6s | total  22.0 min
+[ 59/115] optim    CNN rmsprop                seed=0 | test acc=0.950 F1=0.873 | melhor época= 60 |   27.7s | total  22.5 min
+[ 60/115] optim    CNN rmsprop                seed=1 | test acc=0.883 F1=0.800 | melhor época= 53 |   27.8s | total  23.1 min
+[ 61/115] optim    CNN rmsprop                seed=2 | test acc=0.933 F1=0.883 | melhor época= 48 |   27.5s | total  23.6 min
+[ 62/115] batch    MLP 8                      seed=0 | test acc=0.767 F1=0.664 | melhor época=  7 |   31.8s | total  24.1 min
+[ 63/115] batch    MLP 8                      seed=1 | test acc=0.733 F1=0.629 | melhor época=  6 |   31.5s | total  24.6 min
+[ 64/115] batch    MLP 8                      seed=2 | test acc=0.750 F1=0.648 | melhor época= 10 |   31.8s | total  25.2 min
+[ 65/115] batch    MLP 16                     seed=0 | test acc=0.733 F1=0.632 | melhor época=  7 |   16.9s | total  25.5 min
+[ 66/115] batch    MLP 16                     seed=1 | test acc=0.733 F1=0.636 | melhor época= 14 |   16.8s | total  25.8 min
+[ 67/115] batch    MLP 16                     seed=2 | test acc=0.717 F1=0.621 | melhor época=  5 |   16.9s | total  26.1 min
+[ 68/115] batch    MLP 64                     seed=0 | test acc=0.783 F1=0.675 | melhor época= 18 |    5.8s | total  26.2 min
+[ 69/115] batch    MLP 64                     seed=1 | test acc=0.750 F1=0.649 | melhor época= 14 |    5.9s | total  26.3 min
+[ 70/115] batch    MLP 64                     seed=2 | test acc=0.750 F1=0.647 | melhor época= 12 |    5.9s | total  26.4 min
+[ 71/115] batch    CNN 8                      seed=0 | test acc=0.917 F1=0.847 | melhor época= 34 |   27.3s | total  26.9 min
+[ 72/115] batch    CNN 8                      seed=1 | test acc=0.900 F1=0.774 | melhor época= 35 |   27.2s | total  27.4 min
+[ 73/115] batch    CNN 8                      seed=2 | test acc=0.950 F1=0.911 | melhor época= 42 |   27.2s | total  27.9 min
+[ 74/115] batch    CNN 16                     seed=0 | test acc=0.933 F1=0.882 | melhor época= 47 |   26.5s | total  28.4 min
+[ 75/115] batch    CNN 16                     seed=1 | test acc=0.917 F1=0.794 | melhor época= 47 |   26.5s | total  28.9 min
+[ 76/115] batch    CNN 16                     seed=2 | test acc=0.933 F1=0.898 | melhor época= 45 |   26.7s | total  29.4 min
+[ 77/115] batch    CNN 64                     seed=0 | test acc=0.900 F1=0.855 | melhor época= 50 |   28.3s | total  29.9 min
+[ 78/115] batch    CNN 64                     seed=1 | test acc=0.883 F1=0.794 | melhor época= 47 |   28.2s | total  30.4 min
+[ 79/115] batch    CNN 64                     seed=2 | test acc=0.950 F1=0.911 | melhor época= 58 |   28.3s | total  31.0 min
+[ 80/115] res      MLP 32px                   seed=0 | test acc=0.783 F1=0.675 | melhor época= 34 |    2.8s | total  31.0 min
+[ 81/115] res      MLP 32px                   seed=1 | test acc=0.817 F1=0.704 | melhor época=  9 |    2.8s | total  31.1 min
+[ 82/115] res      MLP 32px                   seed=2 | test acc=0.767 F1=0.682 | melhor época=  5 |    2.8s | total  31.1 min
+[ 83/115] res      MLP 96px                   seed=0 | test acc=0.783 F1=0.674 | melhor época=  7 |   20.8s | total  31.5 min
+[ 84/115] res      MLP 96px                   seed=1 | test acc=0.750 F1=0.649 | melhor época=  9 |   21.2s | total  31.9 min
+[ 85/115] res      MLP 96px                   seed=2 | test acc=0.750 F1=0.649 | melhor época= 10 |   20.7s | total  32.2 min
+[ 86/115] res      CNN 32px                   seed=0 | test acc=0.883 F1=0.800 | melhor época= 48 |    7.0s | total  32.4 min
+[ 87/115] res      CNN 32px                   seed=1 | test acc=0.783 F1=0.698 | melhor época= 58 |    6.8s | total  32.5 min
+[ 88/115] res      CNN 32px                   seed=2 | test acc=0.900 F1=0.865 | melhor época= 39 |    6.8s | total  32.6 min
+[ 89/115] res      CNN 96px                   seed=0 | test acc=0.900 F1=0.845 | melhor época= 41 |   63.0s | total  33.8 min
+[ 90/115] res      CNN 96px                   seed=1 | test acc=0.900 F1=0.813 | melhor época= 44 |   62.8s | total  35.0 min
+[ 91/115] res      CNN 96px                   seed=2 | test acc=0.950 F1=0.911 | melhor época= 49 |   63.2s | total  36.1 min
+[ 92/115] aug      MLP sem aug.               seed=0 | test acc=0.717 F1=0.617 | melhor época=  4 |    9.2s | total  36.3 min
+[ 93/115] aug      MLP sem aug.               seed=1 | test acc=0.717 F1=0.654 | melhor época=  6 |    9.2s | total  36.5 min
+[ 94/115] aug      MLP sem aug.               seed=2 | test acc=0.750 F1=0.686 | melhor época=  5 |    9.1s | total  36.6 min
+[ 95/115] aug      CNN sem aug.               seed=0 | test acc=0.883 F1=0.793 | melhor época= 46 |   27.6s | total  37.1 min
+[ 96/115] aug      CNN sem aug.               seed=1 | test acc=0.933 F1=0.883 | melhor época= 47 |   27.3s | total  37.7 min
+[ 97/115] aug      CNN sem aug.               seed=2 | test acc=0.933 F1=0.860 | melhor época= 56 |   27.2s | total  38.2 min
+[ 98/115] perm     MLP permutado              seed=0 | test acc=0.833 F1=0.718 | melhor época= 11 |    9.8s | total  38.3 min
+[ 99/115] perm     MLP permutado              seed=1 | test acc=0.683 F1=0.592 | melhor época=  7 |    9.7s | total  38.5 min
+[100/115] perm     MLP permutado              seed=2 | test acc=0.767 F1=0.661 | melhor época= 11 |    9.7s | total  38.7 min
+[101/115] perm     CNN permutado              seed=0 | test acc=0.767 F1=0.725 | melhor época= 36 |   29.0s | total  39.2 min
+[102/115] perm     CNN permutado              seed=1 | test acc=0.850 F1=0.771 | melhor época= 53 |   28.9s | total  39.8 min
+[103/115] perm     CNN permutado              seed=2 | test acc=0.867 F1=0.811 | melhor época= 51 |   28.9s | total  40.3 min
+[104/115] datafrac MLP 25%                    seed=0 | test acc=0.750 F1=0.647 | melhor época= 19 |    3.4s | total  40.4 min
+[105/115] datafrac MLP 25%                    seed=1 | test acc=0.633 F1=0.573 | melhor época= 15 |    3.4s | total  40.4 min
+[106/115] datafrac MLP 25%                    seed=2 | test acc=0.600 F1=0.487 | melhor época=  2 |    3.4s | total  40.5 min
+[107/115] datafrac MLP 50%                    seed=0 | test acc=0.667 F1=0.580 | melhor época=  7 |    5.1s | total  40.6 min
+[108/115] datafrac MLP 50%                    seed=1 | test acc=0.733 F1=0.631 | melhor época= 13 |    5.1s | total  40.7 min
+[109/115] datafrac MLP 50%                    seed=2 | test acc=0.567 F1=0.488 | melhor época=  2 |    5.1s | total  40.8 min
+[110/115] datafrac CNN 25%                    seed=0 | test acc=0.817 F1=0.733 | melhor época= 57 |    8.4s | total  41.0 min
+[111/115] datafrac CNN 25%                    seed=1 | test acc=0.883 F1=0.801 | melhor época= 43 |    8.4s | total  41.2 min
+[112/115] datafrac CNN 25%                    seed=2 | test acc=0.800 F1=0.734 | melhor época= 54 |    8.5s | total  41.4 min
+[113/115] datafrac CNN 50%                    seed=0 | test acc=0.833 F1=0.772 | melhor época= 56 |   14.7s | total  41.7 min
+[114/115] datafrac CNN 50%                    seed=1 | test acc=0.933 F1=0.883 | melhor época= 55 |   14.7s | total  42.0 min
+[115/115] datafrac CNN 50%                    seed=2 | test acc=0.867 F1=0.802 | melhor época= 56 |   14.7s | total  42.3 min

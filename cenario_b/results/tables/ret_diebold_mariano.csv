@@ -1,0 +1,4 @@
+Comparação,DM,p-valor,Menor erro
+MLP vs. LSTM,+0.81,0.420,LSTM
+MLP vs. Retorno zero (passeio aleatório),+1.23,0.219,Retorno zero (passeio aleatório)
+LSTM vs. Retorno zero (passeio aleatório),+0.82,0.412,Retorno zero (passeio aleatório)

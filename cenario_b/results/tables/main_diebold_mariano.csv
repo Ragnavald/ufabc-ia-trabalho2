@@ -1,0 +1,6 @@
+Comparação,DM,p-valor,Menor erro
+MLP vs. LSTM,-2.35,0.019,MLP
+MLP vs. HAR-RV + amplitude (linear),+0.09,0.930,HAR-RV + amplitude (linear)
+LSTM vs. HAR-RV + amplitude (linear),+2.97,0.003,HAR-RV + amplitude (linear)
+MLP vs. Persistência (vol. últimos 5 pregões),-6.58,0.000,MLP
+LSTM vs. Persistência (vol. últimos 5 pregões),-5.49,0.000,LSTM

@@ -1,0 +1,70 @@
+{
+  "fonte": "Yahoo Finance, API v8/chart, barras diárias",
+  "ticker": "^BVSP",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP",
+  "baixado_em_utc": "2026-12-04T21:18:44+00:00",
+  "bruto": {
+    "pregoes": 8324,
+    "inicio": "1993-04-27",
+    "fim": "2026-12-03"
+  },
+  "dataset": {
+    "pregoes": 7042,
+    "inicio": "1998-07-01",
+    "fim": "2026-12-03"
+  },
+  "divisao_por_data": {
+    "treino": [
+      "2000-01-01",
+      "2019-01-01"
+    ],
+    "validacao": [
+      "2019-01-01",
+      "2023-01-01"
+    ],
+    "teste": [
+      "2023-01-01",
+      null
+    ]
+  },
+  "amostras_por_tarefa": {
+    "vol": {
+      "treino": 4694,
+      "validacao": 988,
+      "teste": 974
+    },
+    "ret": {
+      "treino": 4698,
+      "validacao": 992,
+      "teste": 978
+    }
+  },
+  "pregoes_por_divisao": {
+    "treino": 4699,
+    "validacao": 993,
+    "teste": 979,
+    "historico": 371
+  },
+  "maiores_variacoes_diarias_pct": [
+    {
+      "date": "1999-01-15",
+      "ret": 28.83
+    },
+    {
+      "date": "1998-09-10",
+      "ret": -17.21
+    },
+    {
+      "date": "1998-09-15",
+      "ret": 17.13
+    },
+    {
+      "date": "2020-03-12",
+      "ret": -15.99
+    },
+    {
+      "date": "2020-03-16",
+      "ret": -14.99
+    }
+  ]
+}

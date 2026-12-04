@@ -1,0 +1,836 @@
+% =============================================================================
+% Trabalho 2 — Inteligência Artificial (UFABC)
+% Cenário A: MLP vs. CNN na classificação de imagens de frutas
+% Compilação: tectonic -X compile relatorio.tex   (ou xelatex + bibtex)
+% Figuras e tabelas: python relatorio/gerar_figuras.py (na raiz do projeto)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=22pt,headsep=14pt]{geometry}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmathfont{texgyretermes-math.otf}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase,BoldFont=lmmonolt10-bold.otf,
+  ItalicFont=lmmono10-italic.otf]
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,multirow,array,tabularx,makecell}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black!75!blue,citecolor=black!75!blue,urlcolor=black!60!blue,
+  pdftitle={MLP vs. CNN: viés indutivo espacial na classificação de imagens de frutas},
+  pdfsubject={Trabalho 2 — Inteligência Artificial (UFABC)}}
+\usepackage[alf]{abntex2cite}
+
+% ------------------------------------------------------------------ aparência
+\definecolor{mlp}{HTML}{257DE0}
+\definecolor{cnn}{HTML}{F47230}
+\definecolor{tinta}{HTML}{555555}
+\newcommand{\revisar}[1]{\textcolor{red!70!black}{[#1]}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=true}
+\captionsetup[table]{position=top,skip=4pt}
+\captionsetup[figure]{skip=5pt}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1.25cm}
+\linespread{1.08}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.12}
+% floats: menos páginas só de figuras e, nelas, figuras empilhadas no topo
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 4pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{tinta}{MLP vs.\ CNN: viés indutivo espacial}}
+\fancyhead[R]{\small\textcolor{tinta}{Trabalho 2 --- Inteligência Artificial (UFABC)}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{black!25}\leaders\hrule height \headrulewidth\hfill}}
+
+% algoritmos em português
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicforall{\textbf{para cada}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\textcolor{tinta}{$\triangleright$ #1}}
+
+% listagens de código
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,frame=tb,
+  framerule=0.4pt,rulecolor=\color{black!30},numbers=none,xleftmargin=0.5em,xrightmargin=0.5em,
+  keywordstyle=\color{black!70!blue}\bfseries,commentstyle=\color{black!55}\itshape,
+  stringstyle=\color{black!60!green},language=Python,aboveskip=0.6em,belowskip=0.4em,
+  morekeywords={self}}
+\renewcommand{\lstlistingname}{Código}
+
+% ladrilhos de fotos (gerados por gerar_figuras.py)
+\newlength{\tilew}
+\newcommand{\tile}[1]{\includegraphics[width=\tilew]{#1}\rule[-2pt]{0pt}{0pt}}
+\newcommand{\rowlab}[1]{\raisebox{0.45\tilew}{\makebox[1.3cm][r]{\small #1}}}
+\makeatletter
+\newcommand{\inputtab}[1]{\@@input #1 }  % \input primitivo: permite \bottomrule logo depois
+\makeatother
+\newcommand{\rowlabpre}[2]{\raisebox{0.32\tilew}{\parbox{2.15cm}{\raggedleft\scriptsize #1\\[1pt]\textcolor{tinta}{#2}}}}
+
+\graphicspath{{./}}
+
+% =============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------ capa
+\begin{titlepage}
+\centering
+{\large\textsc{Universidade Federal do ABC}}\\[2pt]
+{\normalsize Centro de Matemática, Computação e Cognição}\\[2pt]
+{\normalsize Inteligência Artificial}
+\vspace*{\fill}
+
+{\LARGE\bfseries Viés indutivo espacial na classificação\\[4pt] de imagens de frutas:\\[8pt]}
+{\Large uma comparação experimental entre MLP e CNN\\[2pt] treinadas do zero\par}
+\vspace{1.4cm}
+{\large Trabalho 2 --- Introdução ao Aprendizado Profundo com\\ Dados Estruturados Espacialmente (Cenário A)\par}
+\vspace{2.2cm}
+{\large
+\revisar{Integrante 1}\\[3pt]
+\revisar{Integrante 2}\\[3pt]
+\revisar{Integrante 3}\par}
+\vspace*{\fill}
+
+{\normalsize Dezembro de 2026}
+\end{titlepage}
+
+% =============================================================================
+\section{Introdução}
+\label{sec:introducao}
+
+A classificação de imagens é um dos problemas centrais da visão computacional e uma das áreas em que o aprendizado profundo mais transformou a prática \cite{krizhevsky2012,goodfellow2016}. Diferentemente de dados tabulares, em que cada coluna tem significado próprio e a ordem das colunas é arbitrária, uma imagem é um sinal com estrutura espacial: pixels vizinhos são fortemente correlacionados, padrões locais (bordas, texturas, manchas de cor) se repetem em posições diferentes e a identidade de um objeto não muda quando ele é deslocado no quadro. Uma rede neural densamente conectada, o \emph{perceptron} multicamadas (MLP), ignora essa estrutura: ela recebe a imagem como um vetor achatado e precisa aprender, a partir dos dados, quais combinações de posições importam. Uma rede neural convolucional (CNN), ao contrário, embute essa estrutura na própria arquitetura, por meio de conectividade local, compartilhamento de pesos e agregação espacial \cite{lecun1998}.
+
+Essas suposições embutidas na arquitetura constituem o que se chama de \emph{viés indutivo}: o conjunto de preferências que um algoritmo de aprendizado usa para generalizar além dos exemplos vistos \cite{mitchell1980,battaglia2018}. O tema é importante por razões práticas e conceituais. Na prática, aplicações como triagem automática de frutas, inventário no varejo e controle de qualidade na agroindústria frequentemente dispõem de poucas imagens rotuladas, e é justamente nesse regime que um viés indutivo adequado pode compensar a falta de dados. Conceitualmente, comparar uma arquitetura genérica com uma especializada, mantendo fixos os dados, o pré-processamento e o protocolo de treino, permite isolar o efeito do viés indutivo e entender \emph{por que} uma arquitetura funciona melhor do que outra, e não apenas \emph{que} ela funciona melhor.
+
+\textbf{O objetivo deste trabalho é comparar experimentalmente uma MLP (\emph{baseline}) e uma CNN, ambas construídas e treinadas do zero, na classificação de fotos de frutas em quatro classes, medindo desempenho, tempo de convergência e sensibilidade a variações de arquitetura e de treinamento, e analisar criticamente o papel do viés indutivo espacial nas diferenças observadas.} Seguindo o método científico \cite{silva2026aula09}, o problema foi formulado como um conjunto de hipóteses testáveis:
+\begin{enumerate}[label=\textbf{H\arabic*.},leftmargin=2.2em]
+  \item A CNN atinge F1 macro maior que a MLP no conjunto de teste, mesmo com muito menos parâmetros.
+  \item Aumentar a capacidade da MLP (mais camadas ou mais neurônios) não elimina essa diferença.
+  \item A MLP é indiferente a uma permutação fixa dos pixels, enquanto a CNN perde desempenho com ela.
+  \item A CNN é mais robusta a translações da imagem e mais eficiente no uso de dados de treino.
+\end{enumerate}
+
+O texto está organizado da seguinte forma. A Seção~\ref{sec:referencial} apresenta o referencial teórico (MLP, CNN, treinamento, métricas e abordagens alternativas). A Seção~\ref{sec:metodologia} descreve a base de dados, o pré-processamento, as arquiteturas, o protocolo de treino e os experimentos. A Seção~\ref{sec:resultados} apresenta e discute os resultados. A Seção~\ref{sec:conclusao} conclui o trabalho, e a Seção~\ref{sec:ia} descreve o uso de ferramentas de IA generativa.
+
+% =============================================================================
+\section{Referencial teórico}
+\label{sec:referencial}
+
+\subsection{Classificação supervisionada e viés indutivo}
+
+Dado um conjunto de treino $\{(\mathbf{x}_n, y_n)\}_{n=1}^{N}$, com imagens $\mathbf{x}_n \in \mathbb{R}^{C\times H\times W}$ e rótulos $y_n \in \{1,\dots,K\}$, deseja-se aprender uma função $f_{\boldsymbol\theta}$ que produza, para cada imagem, um vetor de \emph{logits} $\mathbf{z}\in\mathbb{R}^K$ convertido em probabilidades pela função \emph{softmax}:
+\begin{equation}
+  \hat p_c(\mathbf{x}) = \frac{\exp(z_c)}{\sum_{j=1}^{K}\exp(z_j)}, \qquad \hat y = \arg\max_c \hat p_c(\mathbf{x}).
+  \label{eq:softmax}
+\end{equation}
+Como há infinitas funções compatíveis com um conjunto finito de exemplos, todo algoritmo de aprendizado precisa de preferências que escolham entre elas; sem viés, não há generalização \cite{mitchell1980}. Em redes neurais, a principal fonte de viés indutivo é a arquitetura: ela define quais funções são fáceis de representar e de aprender \cite{battaglia2018}.
+
+\subsection{Perceptron multicamadas (MLP)}
+
+A MLP compõe camadas totalmente conectadas. Para aplicá-la a uma imagem, o tensor é achatado em um vetor $\mathbf{h}^{(0)}=\operatorname{vec}(\mathbf{x})\in\mathbb{R}^{CHW}$, e cada camada oculta calcula
+\begin{equation}
+  \mathbf{h}^{(l)} = \phi\!\left(\mathbf{W}^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \qquad l = 1,\dots,L-1,
+  \label{eq:mlp}
+\end{equation}
+em que $\phi$ é uma não linearidade (aqui, ReLU, $\phi(u)=\max(0,u)$); a última camada é linear e produz os logits. Pelo teorema da aproximação universal, uma MLP com uma camada oculta suficientemente larga aproxima qualquer função contínua em um domínio compacto \cite{hornik1989}. A capacidade, portanto, não é o problema; o problema é a \emph{eficiência estatística}.
+
+Duas propriedades da MLP são centrais para este trabalho. Primeiro, o número de parâmetros da primeira camada, $(CHW+1)\,n_1$, cresce linearmente com o número de pixels: uma imagem RGB de $64\times64$ tem $12\,288$ entradas, e uma camada de 512 neurônios já exige cerca de 6,3 milhões de pesos. Segundo, a MLP não tem nenhuma noção de vizinhança. Se $\mathbf{P}$ é uma matriz de permutação fixa aplicada a todas as imagens, então
+\begin{equation}
+  \mathbf{W}'\,(\mathbf{P}\mathbf{x}) = \mathbf{W}\mathbf{x} \quad \text{para} \quad \mathbf{W}' = \mathbf{W}\mathbf{P}^{\top},
+  \label{eq:perm}
+\end{equation}
+ou seja, para cada MLP treinada em imagens originais existe uma MLP equivalente para imagens com pixels embaralhados. Como a inicialização dos pesos é i.i.d.\ e o gradiente se transforma da mesma forma, o processo de treino é estatisticamente idêntico nos dois casos: a MLP é, em distribuição, invariante a permutações fixas dos pixels \cite{zhang2017}. Em outras palavras, a MLP trataria da mesma forma uma foto de uma maçã e uma ``imagem'' cujos pixels foram sorteados em posições aleatórias, desde que o sorteio fosse sempre o mesmo.
+
+\subsection{Redes neurais convolucionais (CNN)}
+
+A camada convolucional substitui o produto por uma matriz densa por um banco de filtros pequenos deslizados sobre a imagem. Para um mapa de entrada $\mathbf{X}\in\mathbb{R}^{C_{\mathrm{in}}\times H\times W}$ e filtros $\mathbf{K}\in\mathbb{R}^{C_{\mathrm{out}}\times C_{\mathrm{in}}\times k\times k}$,
+\begin{equation}
+  (\mathbf{K}*\mathbf{X})_{o,i,j} = \sum_{c=1}^{C_{\mathrm{in}}}\sum_{m=0}^{k-1}\sum_{n=0}^{k-1} K_{o,c,m,n}\,X_{c,\,i+m,\,j+n} + b_o .
+  \label{eq:conv}
+\end{equation}
+Essa operação incorpora três suposições sobre imagens \cite{lecun1998,goodfellow2016}:
+\begin{itemize}
+  \item \textbf{Localidade:} cada saída depende apenas de uma vizinhança $k\times k$ (o campo receptivo local).
+  \item \textbf{Compartilhamento de pesos:} o mesmo filtro é aplicado em todas as posições, de modo que a camada tem $k^2 C_{\mathrm{in}} C_{\mathrm{out}}$ pesos, número que não depende de $H$ nem de $W$.
+  \item \textbf{Equivariância à translação:} se $T_{\mathbf{s}}$ desloca a imagem por $\mathbf{s}$, então $\mathbf{K}*(T_{\mathbf{s}}\mathbf{X}) = T_{\mathbf{s}}(\mathbf{K}*\mathbf{X})$, a menos de efeitos de borda: um padrão deslocado produz a mesma resposta, deslocada.
+\end{itemize}
+O \emph{max pooling} $2\times2$ reduz a resolução pela metade e confere invariância a pequenos deslocamentos. Empilhar blocos convolucionais aumenta o campo receptivo: com convoluções $3\times3$ e \emph{pooling} de passo 2, ele cresce segundo $r_l = r_{l-1} + (k_l-1)\,j_{l-1}$ e $j_l = j_{l-1}s_l$, em que $j$ é a distância, em pixels de entrada, entre unidades vizinhas \cite{luo2016}. Para a CNN usada aqui (três blocos), cada unidade do último mapa enxerga uma janela de $22\times22$ pixels da imagem de $64\times64$. Por fim, o \emph{Global Average Pooling} (GAP) resume cada mapa de ativação $\mathbf{A}_k$ pela sua média espacial,
+\begin{equation}
+  g_k = \frac{1}{H'W'}\sum_{i=1}^{H'}\sum_{j=1}^{W'} A_{k,i,j},
+  \label{eq:gap}
+\end{equation}
+o que torna a saída invariante à posição em que o padrão foi detectado e elimina a camada densa gigante que uma CNN clássica teria após o achatamento \cite{lin2014}. A invariância obtida dessa forma não é perfeita, pois \emph{pooling} e passos maiores que 1 violam o teorema da amostragem \cite{azulay2019}, mas é muito superior à de uma MLP.
+
+\subsection{Treinamento e regularização}
+
+Os parâmetros são ajustados por retropropagação do gradiente \cite{rumelhart1986}, minimizando a entropia cruzada. Como a base é desbalanceada, usou-se a versão ponderada \cite{he2009}:
+\begin{equation}
+  \mathcal{L}(\boldsymbol\theta) = -\frac{\sum_{n} w_{y_n}\log \hat p_{y_n}(\mathbf{x}_n)}{\sum_{n} w_{y_n}}, \qquad w_c = \frac{N}{K\,n_c},
+  \label{eq:ce}
+\end{equation}
+em que $n_c$ é o número de exemplos de treino da classe $c$. Foram comparados quatro otimizadores: o gradiente descendente estocástico (SGD) \cite{robbins1951}, $\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\,\mathbf{g}$; o SGD com momento \cite{polyak1964}, $\mathbf{v}\leftarrow\mu\mathbf{v}+\mathbf{g}$, $\boldsymbol\theta\leftarrow\boldsymbol\theta-\eta\mathbf{v}$; o RMSprop \cite{tieleman2012}, que divide o passo pela raiz de uma média móvel de $\mathbf{g}^2$; e o Adam \cite{kingma2015}, que combina as duas ideias com correção de viés:
+\begin{equation}
+  \mathbf{m}_t = \beta_1\mathbf{m}_{t-1} + (1-\beta_1)\mathbf{g}_t,\quad
+  \mathbf{v}_t = \beta_2\mathbf{v}_{t-1} + (1-\beta_2)\mathbf{g}_t^{2},\quad
+  \boldsymbol\theta_t = \boldsymbol\theta_{t-1} - \eta\,\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t}+\epsilon}.
+  \label{eq:adam}
+\end{equation}
+Para controlar o sobreajuste foram usados: \emph{weight decay} (penalidade $\ell_2$, $\mathbf{g}\leftarrow\mathbf{g}+\lambda\boldsymbol\theta$); \emph{dropout}, que zera ativações aleatoriamente durante o treino \cite{srivastava2014}; normalização em lote (\emph{batch normalization}, BN), que padroniza as ativações por lote, $\hat u = (u-\mu_{\mathcal B})/\sqrt{\sigma_{\mathcal B}^2+\epsilon}$, e aplica uma transformação afim aprendida $\gamma\hat u+\beta$ \cite{ioffe2015}; aumento de dados, que gera variações plausíveis das imagens de treino \cite{shorten2019}; e a seleção do modelo pela menor perda de validação, uma forma de parada antecipada \cite{prechelt1998}.
+
+\subsection{Métricas de avaliação}
+
+Para cada classe $c$, com $\mathrm{VP}_c$, $\mathrm{FP}_c$ e $\mathrm{FN}_c$ os verdadeiros positivos, falsos positivos e falsos negativos:
+\begin{equation}
+  P_c = \frac{\mathrm{VP}_c}{\mathrm{VP}_c+\mathrm{FP}_c},\qquad
+  R_c = \frac{\mathrm{VP}_c}{\mathrm{VP}_c+\mathrm{FN}_c},\qquad
+  F1_c = \frac{2P_cR_c}{P_c+R_c},\qquad
+  F1_{\mathrm{macro}} = \frac{1}{K}\sum_{c=1}^{K} F1_c .
+  \label{eq:f1}
+\end{equation}
+A acurácia, $\frac{1}{N}\sum_n \mathbb{1}[\hat y_n = y_n]$, é dominada pelas classes frequentes; o F1 macro dá o mesmo peso a todas as classes e é, por isso, a métrica principal em bases desbalanceadas \cite{sokolova2009}. A matriz de confusão mostra quais classes são confundidas entre si.
+
+\subsection{Abordagens alternativas}
+
+A Tabela~\ref{tab:alternativas} resume os principais caminhos para o problema, com vantagens e desvantagens. Este trabalho compara as duas linhas centrais (MLP e CNN treinadas do zero), como exigido; a transferência de aprendizado é proibida no enunciado.
+
+\begin{table}[!htbp]
+\centering
+\caption{Abordagens para classificação de imagens em bases pequenas.}
+\label{tab:alternativas}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Abordagem} & \textbf{Vantagens} & \textbf{Desvantagens} \\
+\midrule
+Descritores manuais (histograma de cor, HOG) + SVM \cite{swain1991,dalal2005,cortes1995} &
+Funcionam com pouquíssimos dados; interpretáveis; treino rápido. &
+Atributos fixos, projetados à mão; não aprendem representações; sensíveis a fundo e iluminação. \\
+\addlinespace
+MLP sobre os pixels &
+Simples; nenhuma suposição sobre os dados; rápida por época. &
+Parâmetros crescem com $H\!\cdot\!W$; sem noção de vizinhança nem de invariância; sobreajusta rapidamente. \\
+\addlinespace
+CNN treinada do zero \cite{lecun1998} &
+Localidade, compartilhamento de pesos e equivariância; poucos parâmetros; eficiente em dados. &
+Mais operações por parâmetro; hiperparâmetros de arquitetura; ainda depende de aumento de dados em bases muito pequenas. \\
+\addlinespace
+Transferência de aprendizado (CNN pré-treinada) &
+Melhor desempenho típico em bases pequenas. &
+Proibida neste trabalho; depende de grandes bases externas. \\
+\addlinespace
+\emph{Vision Transformer} \cite{dosovitskiy2021} &
+Muito flexível; estado da arte em grande escala. &
+Viés indutivo espacial fraco; exige muito mais dados que uma CNN. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Metodologia}
+\label{sec:metodologia}
+
+\subsection{Visão geral}
+
+A Figura~\ref{fig:fluxo} resume o fluxo experimental. As duas redes recebem exatamente os mesmos dados, o mesmo pré-processamento, a mesma divisão, o mesmo aumento de dados e o mesmo protocolo de treino; a única diferença é a arquitetura. Essa é a condição necessária para atribuir as diferenças de desempenho ao viés indutivo, e não a detalhes do pipeline.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 4.5mm,
+  box/.style={draw=black!35, rounded corners=2pt, fill=black!3, align=left, font=\footnotesize,
+              text width=4.5cm, inner sep=4pt, minimum height=2.15cm},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, black!55}]
+\node[box] (b1) {\textbf{1. Base de dados}\\[1pt] 300 fotos JPEG (Kaggle), 4 classes pelo nome do arquivo; pasta de treino com 240 e pasta de teste com 60.};
+\node[box, right=of b1] (b2) {\textbf{2. Pré-processamento}\\[1pt] RGBA/paleta $\to$ RGB sobre fundo branco; redimensionamento para $64\times64$; normalização por canal com média e desvio do treino.};
+\node[box, right=of b2] (b3) {\textbf{3. Divisão}\\[1pt] teste (60) intocado; pasta de treino dividida, de forma estratificada, em 192 de treino e 48 de validação.};
+\node[box, below=of b3] (b4) {\textbf{4. Modelos}\\[1pt] \textcolor{mlp}{\textbf{MLP}}: vetor de $12\,288$ entradas.\\ \textcolor{cnn}{\textbf{CNN}}: tensor $3\times64\times64$.\\ Mesma saída: 4 logits.};
+\node[box, left=of b4] (b5) {\textbf{5. Treinamento}\\[1pt] Adam, 60 épocas, lote 32, entropia cruzada ponderada, aumento de dados; guarda o modelo de menor perda de validação.};
+\node[box, left=of b5] (b6) {\textbf{6. Avaliação (teste)}\\[1pt] acurácia, F1 macro, matriz de confusão e tempo de convergência; média $\pm$ desvio entre sementes.};
+\draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3); \draw[arr] (b3) -- (b4);
+\draw[arr] (b4) -- (b5); \draw[arr] (b5) -- (b6);
+\node[draw=black!35, dashed, rounded corners=2pt, font=\footnotesize, align=center, inner sep=4pt,
+      text width=14.6cm, below=4mm of b5] (var)
+  {\textbf{Varreduras} (etapas 4--6 repetidas, 3 sementes cada): arquitetura $\cdot$ otimizador $\cdot$ tamanho do lote $\cdot$ resolução $\cdot$ aumento de dados $\cdot$ pixels permutados $\cdot$ fração dos dados de treino. \textbf{Total: 115 treinamentos.}};
+\end{tikzpicture}
+\caption{Fluxo da metodologia experimental. As etapas 1 a 3 são idênticas para os dois modelos; a única variável na comparação principal é a arquitetura (etapa 4).}
+\label{fig:fluxo}
+\end{figure}
+
+\subsection{Base de dados}
+\label{sec:base}
+
+Foi usada a base \emph{Fruit Images for Object Detection} \cite{buyukkinaci2018}, publicada no Kaggle em 2018 sob licença CC0 (domínio público). Ela foi criada para detecção de objetos e contém 300 fotos JPEG já separadas pelo autor em uma pasta de treino (240) e uma de teste (60), além de arquivos XML com caixas delimitadoras (formato Pascal VOC, gerados com a ferramenta LabelImg). Como a tarefa aqui é de classificação, os arquivos XML não foram usados: o rótulo de cada imagem vem do prefixo do nome do arquivo (por exemplo, \texttt{apple\_12.jpg}). Há quatro classes: \emph{maçã}, \emph{banana}, \emph{laranja} e \emph{misto}, esta última formada por fotos com mais de um tipo de fruta. A Figura~\ref{fig:amostras} mostra exemplos de cada classe.
+
+\begin{figure}[!htbp]
+\centering
+\setlength{\tilew}{\dimexpr(\textwidth-1.3cm-17pt)/6\relax}
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{0}
+\begin{tabular}{@{}r@{\hspace{5pt}}cccccc@{}}
+\inputtab{tabelas/grade_amostras.tex}
+\end{tabular}
+\caption{Exemplos sorteados do conjunto de treino, um por coluna, com a proporção original preservada (as bordas brancas são apenas enquadramento). A base mistura fotos de estúdio com fundo branco, cenas reais, frutas isoladas e em grupo. Fonte: \citeonline{buyukkinaci2018}.}
+\label{fig:amostras}
+\end{figure}
+
+A base é pequena e heterogênea, o que a torna um bom caso de estudo para o efeito do viés indutivo (Figura~\ref{fig:dados}). As imagens têm dimensões muito variadas: a largura vai de 166 a 3160 pixels (mediana de 646) e a altura de 160 a 4605 pixels (mediana de 500); a razão de aspecto varia de 0,56 a 2,78, e 76\% das imagens não são aproximadamente quadradas. Os modos de cor também variam: no treino há 214 imagens RGB, 22 RGBA (com canal de transparência) e 4 com paleta indexada; no teste, 57 RGB e 3 RGBA. As classes são desbalanceadas: \emph{misto} tem apenas 25 imagens (8,3\% da base) e só 5 no teste. Antes dos experimentos, verificou-se que não há imagens duplicadas entre treino e teste: a maior correlação entre pares de miniaturas foi 0,963, entre fotos diferentes, conferidas visualmente.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_dados.pdf}
+\caption{Caracterização da base. (a) Dimensões originais das 300 imagens, em escala logarítmica; a diagonal marca as imagens quadradas. (b) Número de imagens por classe e partição, depois da divisão estratificada descrita na Seção~\ref{sec:divisao}.}
+\label{fig:dados}
+\end{figure}
+
+\subsection{Divisão em treino, validação e teste}
+\label{sec:divisao}
+
+A pasta de teste fornecida pelo autor da base (60 imagens) foi mantida intocada e usada apenas na avaliação final. A pasta de treino (240 imagens) foi dividida de forma estratificada, com semente fixa (42), em 80\% para treino (192 imagens) e 20\% para validação (48 imagens), preservando a proporção das classes (Tabela~\ref{tab:dados}). A validação é usada para escolher o melhor modelo de cada execução; o teste nunca participa de nenhuma decisão de treino ou de escolha de hiperparâmetros.
+
+\begin{table}[!htbp]
+\centering
+\caption{Distribuição das imagens por classe e partição.}
+\label{tab:dados}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Classe} & \textbf{Treino} & \textbf{Validação} & \textbf{Teste} & \textbf{Total} \\
+\midrule
+\inputtab{tabelas/tab_dados.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pré-processamento e adequação dos tensores}
+\label{sec:preproc}
+
+O pré-processamento (Figura~\ref{fig:preproc}) foi idêntico para os dois modelos:
+\begin{enumerate}
+  \item \textbf{Conversão para RGB.} Imagens RGBA e de paleta foram compostas sobre fundo branco antes da conversão. Converter RGBA diretamente para RGB descartaria o canal alfa e poderia revelar cores arbitrárias (em geral, preto) nas regiões transparentes; o branco é coerente com o fundo da maioria das fotos de estúdio da base.
+  \item \textbf{Redimensionamento} para $64\times64$ pixels, com interpolação bilinear e \emph{antialiasing}. O redimensionamento é direto (sem recorte), o que distorce a razão de aspecto das imagens não quadradas, mas preserva todo o conteúdo; essa escolha é discutida como limitação na Seção~\ref{sec:discussao}.
+  \item \textbf{Normalização} por canal, $\tilde x_c = (x_c-\mu_c)/\sigma_c$, com média e desvio calculados \emph{apenas} nas 192 imagens de treino, para evitar vazamento de informação da validação e do teste.
+\end{enumerate}
+O resultado é um tensor $\mathbf{x}\in\mathbb{R}^{3\times64\times64}$ por imagem, e um lote tem formato $(B,3,64,64)$. A CNN recebe esse tensor diretamente. Na MLP, a primeira camada (\texttt{Flatten}) achata cada imagem em um vetor de $3\cdot64\cdot64=12\,288$ posições, na ordem canal--linha--coluna (o pixel $(i,j)$ do canal $c$ vai para o índice $4096c+64i+j$), e o lote passa a ter formato $(B,12\,288)$. É nesse achatamento que a informação de vizinhança deixa de ser explícita: pixels adjacentes na vertical, por exemplo, ficam a 64 posições de distância no vetor.
+
+\textbf{Aumento de dados.} Para reduzir o sobreajuste, cada lote de treino recebeu, sorteadas a cada época e aplicadas igualmente aos dois modelos: espelhamento horizontal (probabilidade 0,5), translação aleatória de até 10\% do lado (6 pixels) em cada eixo, com preenchimento por replicação da borda, e variação de brilho ($\pm0{,}15$) e contraste (fator entre 0,85 e 1,15). Não foram usadas rotações nem recortes agressivos, que poderiam remover frutas inteiras das fotos da classe \emph{misto}. Validação e teste não recebem aumento.
+
+\begin{figure}[!htbp]
+\centering
+\setlength{\tilew}{\dimexpr(\textwidth-2.15cm-17pt)/6\relax}
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{0}
+\begin{tabular}{@{}r@{\hspace{5pt}}cccccc@{}}
+ & \makebox[\tilew]{\scriptsize original} & \makebox[\tilew]{\scriptsize RGB $64\times64$} & \makebox[\tilew]{\scriptsize aumento 1} & \makebox[\tilew]{\scriptsize aumento 2} & \makebox[\tilew]{\scriptsize aumento 3} & \makebox[\tilew]{\scriptsize pixels permutados} \\[4pt]
+\inputtab{tabelas/grade_preproc.tex}
+\end{tabular}
+\caption{Pré-processamento ilustrado. Da esquerda para a direita: imagem original (a transparência do arquivo RGBA aparece como xadrez); imagem convertida para RGB e reduzida a $64\times64$, que é o que as redes recebem (ampliada sem interpolação para mostrar os pixels); três sorteios do aumento de dados; e a mesma imagem com a permutação fixa de pixels usada no experimento de viés indutivo (Seção~\ref{sec:protocolo}).}
+\label{fig:preproc}
+\end{figure}
+
+\subsection{Arquiteturas}
+\label{sec:arquiteturas}
+
+As duas arquiteturas de referência estão na Figura~\ref{fig:arq}. Ambas usam BN e \emph{dropout} de 0,3 e terminam com a mesma camada de saída: uma camada densa com 4 neurônios (um logit por classe), seguida da \emph{softmax} (Eq.~\ref{eq:softmax}), que fica implícita na função de perda. Assim, entrada e saída são adequadas a cada modelo, e a comparação isola a forma como cada rede processa a imagem.
+
+\begin{itemize}
+  \item \textcolor{mlp}{\textbf{MLP}} (\emph{baseline}): \texttt{Flatten} $\to$ [Densa $\to$ BN $\to$ ReLU $\to$ Dropout] com 512 e 256 neurônios $\to$ Densa(4). Total de \textbf{6\,425\,860} parâmetros, 98\% deles na primeira camada.
+  \item \textcolor{cnn}{\textbf{CNN}}: três blocos [Conv $3\times3$ (\emph{padding} 1) $\to$ BN $\to$ ReLU $\to$ MaxPool $2\times2$] com 32, 64 e 128 filtros, no estilo VGG \cite{simonyan2015} $\to$ GAP $\to$ Dropout $\to$ Densa(4). Total de \textbf{93\,988} parâmetros, cerca de 68 vezes menos que a MLP.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  lay/.style={draw=#1!80!black, fill=#1!10, rounded corners=1.5pt, align=center,
+              minimum height=1.05cm, text width=1.82cm, inner sep=2pt},
+  shp/.style={font=\scriptsize\bfseries, align=center, text width=2.0cm},
+  par/.style={font=\fontsize{7}{8}\selectfont, text=black!60, align=center, text width=2.0cm},
+  conn/.style={-{Stealth[length=1.6mm]}, black!55, line width=0.6pt}]
+\def\dx{2.27}
+% ---------------- MLP
+\node[anchor=west, font=\small\bfseries, text=mlp] at (-1.05,1.15) {(a) MLP --- 6\,425\,860 parâmetros};
+\node[lay=mlp] (m0) at (0*\dx,0) {Entrada\\imagem RGB};
+\node[lay=mlp] (m1) at (1*\dx,0) {Achatamento\\(\texttt{Flatten})};
+\node[lay=mlp] (m2) at (2*\dx,0) {Densa 512\\BN $\cdot$ ReLU\\Dropout 0,3};
+\node[lay=mlp] (m3) at (3*\dx,0) {Densa 256\\BN $\cdot$ ReLU\\Dropout 0,3};
+\node[lay=mlp] (m5) at (5*\dx,0) {Densa 4\\(logits)};
+\node[lay=mlp] (m6) at (6*\dx,0) {Softmax\\$\hat{\mathbf p}\in[0,1]^4$};
+\foreach \a/\b in {m0/m1,m1/m2,m2/m3,m3/m5,m5/m6} \draw[conn] (\a) -- (\b);
+\node[shp, below=1pt of m0] {$3\times64\times64$}; \node[par, below=12pt of m0] {---};
+\node[shp, below=1pt of m1] {$12\,288$};          \node[par, below=12pt of m1] {0 par.};
+\node[shp, below=1pt of m2] {512};                \node[par, below=12pt of m2] {6\,292\,992 par.};
+\node[shp, below=1pt of m3] {256};                \node[par, below=12pt of m3] {131\,840 par.};
+\node[shp, below=1pt of m5] {4};                  \node[par, below=12pt of m5] {1\,028 par.};
+\node[shp, below=1pt of m6] {4};                  \node[par, below=12pt of m6] {0 par.};
+% ---------------- CNN
+\begin{scope}[yshift=-3.05cm]
+\node[anchor=west, font=\small\bfseries, text=cnn!85!black] at (-1.05,1.15) {(b) CNN --- 93\,988 parâmetros};
+\node[lay=cnn] (c0) at (0*\dx,0) {Entrada\\imagem RGB};
+\node[lay=cnn] (c1) at (1*\dx,0) {Conv $3\times3$, 32\\BN $\cdot$ ReLU\\MaxPool $2\times2$};
+\node[lay=cnn] (c2) at (2*\dx,0) {Conv $3\times3$, 64\\BN $\cdot$ ReLU\\MaxPool $2\times2$};
+\node[lay=cnn] (c3) at (3*\dx,0) {Conv $3\times3$, 128\\BN $\cdot$ ReLU\\MaxPool $2\times2$};
+\node[lay=cnn] (c4) at (4*\dx,0) {Global Average\\Pooling};
+\node[lay=cnn] (c5) at (5*\dx,0) {Dropout 0,3\\Densa 4\\(logits)};
+\node[lay=cnn] (c6) at (6*\dx,0) {Softmax\\$\hat{\mathbf p}\in[0,1]^4$};
+\foreach \a/\b in {c0/c1,c1/c2,c2/c3,c3/c4,c4/c5,c5/c6} \draw[conn] (\a) -- (\b);
+\node[shp, below=1pt of c0] {$3\times64\times64$}; \node[par, below=12pt of c0] {---};
+\node[shp, below=1pt of c1] {$32\times32\times32$}; \node[par, below=12pt of c1] {928 par.};
+\node[shp, below=1pt of c2] {$64\times16\times16$}; \node[par, below=12pt of c2] {18\,560 par.};
+\node[shp, below=1pt of c3] {$128\times8\times8$};  \node[par, below=12pt of c3] {73\,984 par.};
+\node[shp, below=1pt of c4] {128};                 \node[par, below=12pt of c4] {0 par.};
+\node[shp, below=1pt of c5] {4};                   \node[par, below=12pt of c5] {516 par.};
+\node[shp, below=1pt of c6] {4};                   \node[par, below=12pt of c6] {0 par.};
+\end{scope}
+\end{tikzpicture}
+\caption{Arquiteturas de referência. Abaixo de cada camada: formato da saída (canais $\times$ altura $\times$ largura) e número de parâmetros treináveis, incluindo os parâmetros $\gamma$ e $\beta$ da BN. As convoluções não têm viés, que seria redundante com o $\beta$ da BN seguinte. A \emph{softmax} não tem parâmetros e é aplicada dentro da função de perda durante o treino.}
+\label{fig:arq}
+\end{figure}
+
+O Código~\ref{lst:modelos} mostra a implementação em PyTorch \cite{paszke2019}, resumida. Na MLP, a primeira camada concentra quase todos os parâmetros porque cada um dos $12\,288$ valores de entrada tem um peso próprio para cada neurônio. Na CNN, os filtros de $3\times3$ são compartilhados por todas as posições, e o GAP faz com que o número de parâmetros não dependa da resolução da imagem.
+
+\begin{lstlisting}[caption={Construção dos dois modelos (trecho de \texttt{src/models.py}).},label={lst:modelos},float=!htbp]
+# MLP: imagem achatada -> camadas densas
+layers = [nn.Flatten()]                              # (B,3,64,64) -> (B,12288)
+for h in (512, 256):
+    layers += [nn.Linear(prev, h), nn.BatchNorm1d(h), nn.ReLU(), nn.Dropout(0.3)]
+    prev = h
+mlp = nn.Sequential(*layers, nn.Linear(prev, 4))     # 4 logits
+
+# CNN: blocos convolucionais -> GAP -> camada densa
+blocks, prev = [], 3
+for f in (32, 64, 128):
+    blocks += [nn.Conv2d(prev, f, 3, padding=1, bias=False), nn.BatchNorm2d(f),
+               nn.ReLU(), nn.MaxPool2d(2)]
+    prev = f
+cnn = nn.Sequential(*blocks, nn.AdaptiveAvgPool2d(1), nn.Flatten(),
+                    nn.Dropout(0.3), nn.Linear(prev, 4))
+\end{lstlisting}
+
+\subsection{Estratégia de treinamento}
+\label{sec:treino}
+
+Os hiperparâmetros de referência, comuns aos dois modelos, estão na Tabela~\ref{tab:hiper}, e o laço de treino no Algoritmo~\ref{alg:treino}. A cada época, o modelo é avaliado na validação em modo de inferência (sem \emph{dropout}, BN com estatísticas acumuladas e sem aumento de dados), e o estado com a menor perda de validação é guardado; ao final das 60 épocas, esse estado é restaurado e avaliado uma única vez no teste. A época em que ocorreu a menor perda de validação é usada como medida do \emph{tempo de convergência}, junto com o tempo acumulado de relógio até ela. Para que as curvas de treino e validação sejam comparáveis, a perda e a acurácia de treino também são medidas em modo de inferência, sem aumento de dados.
+
+\begin{table}[!htbp]
+\centering
+\caption{Hiperparâmetros de referência (iguais para MLP e CNN).}
+\label{tab:hiper}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{10.3cm}}
+\toprule
+\textbf{Item} & \textbf{Valor} \\
+\midrule
+Otimizador & Adam ($\beta_1=0{,}9$, $\beta_2=0{,}999$), taxa de aprendizado $10^{-3}$ \\
+Regularização & \emph{weight decay} $10^{-4}$; \emph{dropout} 0,3; BN \\
+Lote e épocas & 32 imagens; 60 épocas (6 iterações por época) \\
+Função de perda & entropia cruzada ponderada (Eq.~\ref{eq:ce}), $w=(0{,}80;\ 0{,}83;\ 3{,}00;\ 0{,}83)$ para maçã, banana, misto e laranja \\
+Seleção do modelo & estado de menor perda de validação entre as 60 épocas \\
+Sementes & 0 a 4 na comparação principal; 0 a 2 nas varreduras \\
+Ambiente & Python 3.14.7, PyTorch 2.15.0 (CPU, 6 \emph{threads}), scikit-learn 1.9.1 \cite{pedregosa2011} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{algorithm}[!htbp]
+\caption{Treinamento com seleção do modelo pela validação (igual para MLP e CNN).}
+\label{alg:treino}
+\small
+\begin{algorithmic}[1]
+\Require treino $\mathcal{D}_{\mathrm{tr}}$, validação $\mathcal{D}_{\mathrm{va}}$, modelo $f_{\boldsymbol\theta}$, épocas $E$, lote $B$
+\State $(\boldsymbol\mu,\boldsymbol\sigma) \gets$ média e desvio por canal de $\mathcal{D}_{\mathrm{tr}}$; \quad $\ell^\star \gets \infty$
+\For{$e = 1,\dots,E$}
+  \ForAll{lote $(\mathbf{X},\mathbf{y})$ de tamanho $B$ de $\mathcal{D}_{\mathrm{tr}}$ embaralhado}
+    \State $\mathbf{X} \gets \textsc{Aumentar}(\mathbf{X})$ \Comment{espelho, translação, brilho e contraste}
+    \State $\mathbf{X} \gets (\mathbf{X}-\boldsymbol\mu)/\boldsymbol\sigma$ \Comment{a MLP achata $\mathbf{X}$ na 1ª camada}
+    \State $\boldsymbol\theta \gets \textsc{PassoAdam}\big(\boldsymbol\theta,\ \nabla_{\boldsymbol\theta}\,\mathcal{L}(f_{\boldsymbol\theta}(\mathbf{X}),\mathbf{y})\big)$
+  \EndFor
+  \State $\ell_{\mathrm{va}} \gets \mathcal{L}\big(f_{\boldsymbol\theta}(\mathcal{D}_{\mathrm{va}})\big)$ \Comment{modo de inferência}
+  \If{$\ell_{\mathrm{va}} < \ell^\star$} \State $\ell^\star \gets \ell_{\mathrm{va}}$; \ $\boldsymbol\theta^\star \gets \boldsymbol\theta$; \ $e^\star \gets e$ \EndIf
+\EndFor
+\State \Return $\boldsymbol\theta^\star$ e $e^\star$ \Comment{$\boldsymbol\theta^\star$ é avaliado uma única vez no teste}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Protocolo experimental}
+\label{sec:protocolo}
+
+Além da comparação principal, foram feitas sete varreduras, cada uma variando um único fator em relação à configuração de referência (Tabela~\ref{tab:protocolo}). As quatro primeiras atendem ao enunciado (arquitetura, otimizador, lote e épocas); as demais testam diretamente as hipóteses sobre o viés indutivo. Execuções com configuração idêntica são compartilhadas entre grupos (a configuração de referência com as sementes 0 a 2 aparece em todas as varreduras), de modo que as 157 combinações correspondem a 115 treinamentos distintos, que somaram cerca de 38 minutos de treino em CPU.
+
+\begin{table}[!htbp]
+\centering
+\caption{Grupos de experimentos. Cada linha varia um único fator; os demais ficam na configuração de referência.}
+\label{tab:protocolo}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}c>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Grupo} & \textbf{Variantes} & \textbf{Sementes} & \textbf{Pergunta} \\
+\midrule
+Principal & configurações de referência & 5 & Qual modelo é melhor, e quão rápido converge? \\
+Arquitetura & MLP: 0 a 4 camadas ocultas; CNN: 2 a 4 blocos, 16 a 256 filtros, 1 ou 2 conv./bloco & 3 & Mais capacidade fecha a diferença? (H2) \\
+Otimizador & SGD, SGD+momento, RMSprop, Adam & 3 & Efeito no desempenho e na convergência \\
+Lote & 8, 16, 32, 64 & 3 & Efeito no desempenho e na convergência \\
+Épocas & orçamento $E=1,\dots,60$ (análise das execuções principais) & 5 & Quantas épocas cada modelo precisa? \\
+Resolução & $32$, $64$ e $96$ pixels & 3 & Como parâmetros e desempenho escalam? \\
+Aumento de dados & sem e com & 3 & Quanto o aumento ajuda cada modelo? \\
+Pixels permutados & original e permutação fixa & 3 & A rede usa a estrutura espacial? (H3) \\
+Fração dos dados & 25\%, 50\% e 100\% do treino & 3 & Eficiência no uso de dados (H4) \\
+Translação & 0 a 25\% do lado, nas 4 direções & 5 & Robustez a deslocamentos (H4) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dois experimentos merecem detalhe. No de \textbf{pixels permutados}, uma única permutação aleatória das $64\times64$ posições (semente 1234), a mesma para todas as imagens, é aplicada depois do aumento de dados e da normalização; os três canais de cada pixel se movem juntos (Figura~\ref{fig:preproc}, última coluna). A permutação não remove nenhuma informação, apenas destrói a vizinhança espacial, e por isso separa o que cada rede extrai da \emph{estrutura} da imagem do que extrai das \emph{cores}. No de \textbf{translação}, cada imagem de teste é deslocada em 0, 5, 10, 15, 20 e 25\% do lado, nas quatro direções, com preenchimento por replicação da borda, e a acurácia é a média das quatro direções.
+
+No orçamento de épocas, para cada $E$ escolhe-se o estado de menor perda de validação entre as épocas $1,\dots,E$ e reporta-se seu F1 de teste. Para essa análise, o F1 de teste foi registrado a cada época; esse registro serviu apenas para o gráfico e nunca foi usado para escolher modelos ou hiperparâmetros.
+
+\subsection{Método de avaliação}
+
+A métrica principal é o F1 macro no teste (Eq.~\ref{eq:f1}), adequada ao desbalanceamento; são reportadas também a acurácia, as métricas por classe e a matriz de confusão. A convergência é medida pela época de menor perda de validação, pelo tempo acumulado até ela e pelo tempo médio por época (que inclui a avaliação de treino e validação). Todos os resultados são média $\pm$ desvio-padrão entre sementes; cada semente altera a inicialização, a ordem dos lotes e os sorteios do aumento de dados. Na comparação principal, a diferença entre os modelos foi testada com o teste $t$ de Welch sobre as cinco sementes. Todas as tabelas de resultados foram geradas automaticamente a partir dos arquivos de cada execução, sem transcrição manual.
+
+% =============================================================================
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Comparação principal}
+\label{sec:principal}
+
+A Tabela~\ref{tab:main} resume a comparação entre as configurações de referência. A CNN obteve F1 macro de $0{,}873\pm0{,}027$ no teste, contra $0{,}664\pm0{,}022$ da MLP, uma diferença de 0,21 com 68 vezes menos parâmetros. A diferença é estatisticamente significativa (teste $t$ de Welch, $t=13{,}6$, $p\approx1{,}2\times10^{-6}$) e consistente: a pior semente da CNN (F1 de 0,838) supera a melhor semente da MLP (0,689). Em acurácia, a CNN acertou $92{,}3\%$ das imagens de teste, contra $75{,}7\%$ da MLP.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparação principal no teste (média $\pm$ desvio-padrão de 5 sementes). ``Melhor época'' é a época de menor perda de validação; o tempo por época inclui a avaliação de treino e validação.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrccccccc}
+\toprule
+\textbf{Modelo} & \textbf{Parâmetros} & \textbf{Acurácia} & \textbf{F1 macro} & \textbf{F1 macro (val.)} & \textbf{Melhor época} & \textbf{Tempo até ela (s)} & \textbf{s/época} \\
+\midrule
+\inputtab{tabelas/tab_main.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+As curvas de aprendizado (Figura~\ref{fig:curvas}) mostram dois comportamentos distintos. Na MLP, a perda de validação atinge o mínimo (cerca de 0,77) por volta da época 10 e depois sobe continuamente até cerca de 1,24, enquanto a perda de treino cai até 0,11 e a acurácia de treino chega a 97\%: é o padrão clássico de sobreajuste, em que a rede passa a memorizar as 192 imagens de treino. A acurácia de validação da MLP estaciona em torno de 80\% desde a época 10. Na CNN, a perda de validação cai até a faixa de 0,33 a 0,45 e se estabiliza, sem a divergência entre treino e validação observada na MLP, e a acurácia de validação oscila em torno de 90\% a 93\%. A seleção pela validação é, portanto, essencial para a MLP (sem ela, o modelo final seria o da época 60, bem pior), enquanto para a CNN ela apenas escolhe um ponto de um platô.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_curvas.pdf}
+\caption{Curvas de aprendizado das configurações de referência: perda (a, b) e acurácia (c, d) de treino (tracejado) e validação (contínuo), média de 5 sementes; a faixa mostra $\pm1$ desvio-padrão. A linha pontilhada vertical marca a época média de menor perda de validação, cujo estado é o modelo avaliado no teste.}
+\label{fig:curvas}
+\end{figure}
+
+As matrizes de confusão (Figura~\ref{fig:confusao}) e as métricas por classe (Tabela~\ref{tab:classe}) mostram onde está a diferença. As duas redes reconhecem bem a maçã (F1 de 0,88 e 0,96), mas a MLP erra muito mais nas outras classes: 19\% das bananas são classificadas como \emph{misto}, 11\% das laranjas como banana e, sobretudo, a classe \emph{misto} é quase sempre confundida (40\% viram maçã e 28\% viram laranja, com F1 de apenas 0,25). A CNN acerta 64\% das imagens \emph{misto} (F1 de 0,65) e confunde a classe principalmente com banana (24\%). Os erros da MLP são compatíveis com uma rede que decide pela cor predominante em cada posição: uma foto \emph{misto} com muitas maçãs vermelhas é ``vermelha'' como uma maçã. A CNN, que agrega padrões locais de forma independente da posição, consegue detectar a coexistência de frutas diferentes. A variabilidade da classe \emph{misto} é alta nos dois modelos porque o teste tem apenas 5 imagens dessa classe: cada imagem vale 20 pontos percentuais de revocação.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_confusao.pdf}
+\caption{Matrizes de confusão no teste, somadas sobre as 5 sementes (5 $\times$ 60 imagens). Cada célula mostra a proporção da linha (classe verdadeira) e, entre parênteses, a contagem; a cor segue a proporção.}
+\label{fig:confusao}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Precisão, revocação e F1 por classe no teste (média $\pm$ desvio-padrão de 5 sementes).}
+\label{tab:classe}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textcolor{mlp}{\textbf{MLP}}} & \multicolumn{3}{c}{\textcolor{cnn}{\textbf{CNN}}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Classe} & \textbf{Precisão} & \textbf{Revocação} & \textbf{F1} & \textbf{Precisão} & \textbf{Revocação} & \textbf{F1} \\
+\midrule
+\inputtab{tabelas/tab_por_classe.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tempo de convergência e número de épocas}
+\label{sec:epocas}
+
+A MLP converge muito antes: sua melhor época é, em média, a 10,4, alcançada em 1,7~s, contra a época 47,0 e 22,1~s da CNN. A MLP também é cerca de 3 vezes mais rápida por época (0,16~s contra 0,47~s), apesar de ter 68 vezes mais parâmetros, porque uma camada densa é uma única multiplicação de matrizes, enquanto a convolução repete operações em todas as posições da imagem. Esse resultado, porém, precisa ser lido com cuidado: a MLP converge cedo porque atinge cedo o seu limite e começa a sobreajustar, e não porque aprende melhor.
+
+A Figura~\ref{fig:epocas}(a) mostra o desempenho no teste em função do orçamento máximo de épocas (valores na Tabela~\ref{tab:orcamento}, no Apêndice~\ref{ap:tabelas}). O F1 da MLP estaciona em 0,664 a partir de cerca de 12 épocas. A CNN já alcança 0,779 com 5 épocas e 0,838 com 10, superando com 5 épocas o melhor resultado da MLP em qualquer orçamento, e continua melhorando lentamente até 0,873 com 60 épocas. Em tempo de relógio, a CNN com 5 épocas (cerca de 2,4~s) já supera a MLP no seu melhor ponto: o custo maior por época da CNN é compensado pelo patamar muito mais alto que ela atinge.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_epocas_translacao.pdf}
+\caption{(a) F1 macro no teste em função do orçamento máximo de épocas: para cada $E$, usa-se o estado de menor perda de validação entre as épocas $1,\dots,E$ (5 sementes). (b) Acurácia no teste quando as imagens são deslocadas em uma fração do lado (média das 4 direções e de 5 sementes); a região cinza indica a faixa de translações vista no aumento de dados.}
+\label{fig:epocas}
+\end{figure}
+
+\subsection{Variação da arquitetura}
+\label{sec:arch}
+
+A Figura~\ref{fig:arch} e a Tabela~\ref{tab:arch} mostram o efeito de variar profundidade e largura. O resultado mais revelador é o da MLP sem camada oculta, isto é, uma regressão logística multinomial sobre os pixels: com 49\,156 parâmetros, ela obtém F1 de $0{,}667\pm0{,}039$, o mesmo patamar da MLP de referência ($0{,}661$, com 131 vezes mais parâmetros). Todas as variantes da MLP ficam entre 0,65 e 0,72, com desvios grandes; a de quatro camadas ($512$--$256$--$128$--$64$) tem a maior média (0,719), mas com desvio de 0,073, que não a separa das demais, e a de 13,2 milhões de parâmetros não melhora nada. Mais capacidade não ajuda a MLP: ela se comporta essencialmente como um classificador linear sobre os pixels, e camadas adicionais só aumentam a capacidade de memorizar o conjunto de treino.
+
+Na CNN, a capacidade importa, mas de forma moderada: a menor variante ($16$--$32$, com apenas 5\,268 parâmetros) obtém F1 de 0,811, e aumentar filtros e blocos leva o F1 a 0,87--0,92. Mesmo a menor CNN, com 1.220 vezes menos parâmetros que a MLP de referência, supera todas as MLPs. A variante mais larga ($64$--$128$--$256$, 372 mil parâmetros) teve o melhor resultado no teste (F1 de 0,919, acurácia de 0,950), mas, pelo critério da validação, a escolhida seria a de duas convoluções por bloco (F1 de validação de 0,929 e de teste de 0,866). Escolher a arquitetura pelo resultado de teste seria uma forma de vazamento; por isso a configuração de referência não foi alterada \emph{a posteriori}. Com 48 imagens de validação, diferenças de poucos centésimos entre variantes da CNN não são confiáveis. O ponto robusto é outro: a CNN mais simples já é melhor que a MLP mais complexa.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_arquitetura.pdf}
+\caption{F1 macro no teste em função do número de parâmetros (escala logarítmica) para todas as variantes de arquitetura (3 sementes). Rótulos: neurônios por camada oculta (MLP) ou filtros por bloco (CNN); ``linear'' é a MLP sem camada oculta.}
+\label{fig:arch}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Variação da arquitetura (média $\pm$ desvio-padrão de 3 sementes). $^{\ast}$Configuração de referência.}
+\label{tab:arch}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrccccc}
+\toprule
+ & \textbf{Arquitetura} & \textbf{Parâmetros} & \textbf{Acurácia} & \textbf{F1 macro} & \textbf{F1 macro (val.)} & \textbf{Melhor época} & \textbf{s/época} \\
+\midrule
+\inputtab{tabelas/tab_arch.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Parâmetros de treinamento: otimizador e tamanho do lote}
+\label{sec:otimlote}
+
+A Figura~\ref{fig:otimlote} e a Tabela~\ref{tab:treino} resumem o efeito do otimizador e do tamanho do lote sobre o desempenho e a convergência, e a Figura~\ref{fig:curvasvar} mostra as curvas de perda de validação correspondentes. O SGD e o SGD com momento usaram taxa de aprendizado $10^{-2}$; o RMSprop e o Adam, $10^{-3}$.
+
+\textbf{Otimizador.} Nenhum otimizador muda a conclusão principal: todas as MLPs ficam entre 0,64 e 0,68 de F1, e todas as CNNs entre 0,84 e 0,87. As diferenças entre otimizadores estão dentro de um desvio-padrão. A diferença está na dinâmica. Na MLP, todos os otimizadores atingem a menor perda de validação entre as épocas 6 e 11 e depois sobreajustam; o SGD com momento produz a curva mais instável e o maior sobreajuste (perda de validação acima de 1,4 no fim). Na CNN, o Adam converge antes (época 40,7, contra 50 a 54 dos demais) e tem o maior F1 médio (0,873); o SGD puro gera a curva de validação mais suave, mas precisa de mais épocas.
+
+\textbf{Tamanho do lote.} Lotes menores fazem mais atualizações por época e, por isso, atingem a melhor validação em menos épocas: na CNN, a melhor época passa de 37,0 com lote 8 para 51,7 com lote 64, e na MLP de 7,7 para 14,7. O F1 varia pouco e sem tendência clara (MLP entre 0,63 e 0,66; CNN entre 0,84 e 0,87). O tempo por época reage de forma diferente nos dois modelos: na MLP, lotes pequenos são caros (0,53~s por época com lote 8, contra 0,10~s com lote 64) porque o custo fixo de cada iteração domina uma conta pequena; na CNN, que já é limitada pelo cálculo das convoluções, o tempo por época fica entre 0,44 e 0,47~s em todos os lotes.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_otimizador_lote.pdf}
+\caption{Efeito do otimizador (a--c) e do tamanho do lote (d--f) no F1 macro de teste, na época de menor perda de validação e no tempo de relógio até essa época (média $\pm$ desvio-padrão de 3 sementes).}
+\label{fig:otimlote}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_curvas_varredura.pdf}
+\caption{Perda de validação por época para cada otimizador (a--d) e tamanho de lote (e--h), média de 3 sementes com faixa de $\pm1$ desvio-padrão. Os marcadores indicam a época média de menor perda de validação.}
+\label{fig:curvasvar}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Otimizador e tamanho do lote: F1 macro no teste, época de menor perda de validação e tempo até ela (média $\pm$ desvio-padrão de 3 sementes). $^{\ast}$Configuração de referência.}
+\label{tab:treino}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{\textcolor{mlp}{\textbf{MLP}}} & \multicolumn{3}{c}{\textcolor{cnn}{\textbf{CNN}}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & \textbf{Variante} & \textbf{F1 macro} & \textbf{Melhor época} & \textbf{Tempo (s)} & \textbf{F1 macro} & \textbf{Melhor época} & \textbf{Tempo (s)} \\
+\midrule
+\inputtab{tabelas/tab_treino.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experimentos de viés indutivo}
+\label{sec:vies}
+
+Os experimentos desta seção (Figura~\ref{fig:vies}, Figura~\ref{fig:aumento} e Tabela~\ref{tab:vies}) foram desenhados para testar diretamente as hipóteses H3 e H4. Nas varreduras, a configuração de referência foi treinada com 3 sementes, e por isso seus valores diferem ligeiramente dos da Tabela~\ref{tab:main} (por exemplo, F1 de 0,661 em vez de 0,664 para a MLP).
+
+\textbf{Pixels permutados.} Com a permutação fixa, a MLP passa de F1 $0{,}661$ para $0{,}657$, uma variação muito menor que o desvio entre sementes, exatamente como prevê a Eq.~\eqref{eq:perm}: para a MLP, a imagem original e a embaralhada são o mesmo problema. A CNN cai de $0{,}873$ para $0{,}769$ (e a acurácia, de 0,922 para 0,828). A queda de cerca de 0,10 mede o quanto a CNN depende da estrutura espacial. O detalhe mais interessante é que, mesmo sem estrutura espacial, a CNN continua melhor que a MLP (0,769 contra 0,661). Com os pixels embaralhados, cada vizinhança $3\times3$ contém pixels de regiões aleatórias, mas a convolução ainda pode calcular atributos de cor pixel a pixel, e o GAP os resume em uma espécie de histograma de cores, invariante à posição. A MLP, ao contrário, precisa aprender separadamente, para cada uma das 4.096 posições, que ``laranja nesta posição'' indica a classe laranja. Assim, a vantagem total da CNN (cerca de 0,21 de F1) se decompõe em duas partes de tamanho parecido: cerca de 0,10 vêm da localidade (estrutura espacial) e cerca de 0,11 vêm do compartilhamento de pesos com agregação global, que é eficiente em dados mesmo sem vizinhança.
+
+\textbf{Resolução.} Com GAP, a CNN tem os mesmos 93\,988 parâmetros em 32, 64 e 96 pixels, enquanto a MLP passa de 1,7 para 6,4 e 14,3 milhões. Ainda assim, a MLP não ganha nada com resolução maior (F1 de 0,687, 0,661 e 0,657): mais pixels são apenas mais pesos a estimar com as mesmas 192 imagens. A CNN perde bastante a 32 pixels (0,788), em que texturas e formas desaparecem, e não melhora de 64 para 96 pixels (0,856), possivelmente porque seu campo receptivo de 22 pixels passa a cobrir uma fração menor da imagem e três blocos deixam de ser suficientes. O custo da CNN cresce com a resolução no tempo de cálculo (0,11, 0,47 e 1,05~s por época), e não no número de parâmetros.
+
+\textbf{Eficiência no uso de dados.} Com 25\% do treino (48 imagens), a CNN obtém F1 de 0,756, acima da MLP treinada com 100\% dos dados (0,661). A MLP com 48 ou 96 imagens fica em torno de 0,57, com desvios grandes. É a manifestação mais direta do viés indutivo: as suposições embutidas na CNN substituem parte dos dados que a MLP precisaria para descobrir sozinha as mesmas regularidades.
+
+\textbf{Robustez a translações.} A Figura~\ref{fig:epocas}(b) mostra que a acurácia da CNN praticamente não muda com deslocamentos de até 25\% do lado (de 0,923 para 0,918), enquanto a da MLP cai de 0,757 para 0,594 (valores no Apêndice~\ref{ap:tabelas}). A MLP só é robusta dentro da faixa vista no aumento de dados (até 10\%): ela aprendeu a tolerar os deslocamentos que viu, mas não generaliza para deslocamentos maiores. Na CNN, a robustez vem da arquitetura (convolução equivariante, \emph{pooling} e GAP) e se estende muito além da faixa treinada.
+
+\textbf{Aumento de dados.} Sem aumento, a perda de treino da MLP vai praticamente a zero e a de validação sobe até cerca de 2,0 (Figura~\ref{fig:aumento}); com aumento, o sobreajuste é atenuado, mas não eliminado. O efeito no teste é pequeno para a MLP (F1 de 0,653 para 0,661; acurácia de 0,728 para 0,767) e maior para a CNN (F1 de 0,845 para 0,873). Isso também é coerente com o viés indutivo: as variações geradas pelo aumento (translações e espelhamentos) são justamente aquelas que a CNN consegue explorar, porque sua arquitetura transfere o que aprende em uma posição para as demais. Para a MLP, cada imagem deslocada é quase um exemplo novo, em um espaço de 12\,288 dimensões.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_vies.pdf}
+\caption{Experimentos de viés indutivo (F1 macro no teste, média $\pm$ desvio-padrão de 3 sementes). (a) Imagens originais e com permutação fixa dos pixels. (b) Resolução de entrada; os rótulos indicam o número de parâmetros de cada modelo. (c) Número de imagens de treino (25\%, 50\% e 100\% do conjunto de treino; validação e teste fixos).}
+\label{fig:vies}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_aumento.pdf}
+\caption{Curvas de perda de treino (tracejado) e validação (contínuo) com e sem aumento de dados, média de 3 sementes. Em cinza, o treino sem aumento; na cor de cada modelo, o treino com aumento (configuração de referência).}
+\label{fig:aumento}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Experimentos de viés indutivo: parâmetros, acurácia e F1 macro no teste (média $\pm$ desvio-padrão de 3 sementes). $^{\ast}$Configuração de referência.}
+\label{tab:vies}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llrccrcc}
+\toprule
+ & & \multicolumn{3}{c}{\textcolor{mlp}{\textbf{MLP}}} & \multicolumn{3}{c}{\textcolor{cnn}{\textbf{CNN}}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & \textbf{Variante} & \textbf{Parâmetros} & \textbf{Acurácia} & \textbf{F1 macro} & \textbf{Parâmetros} & \textbf{Acurácia} & \textbf{F1 macro} \\
+\midrule
+\inputtab{tabelas/tab_vies.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussão: MLP versus CNN diante do viés indutivo espacial}
+\label{sec:discussao}
+
+A Tabela~\ref{tab:hipoteses} confronta as hipóteses da Seção~\ref{sec:introducao} com a evidência obtida. As quatro foram confirmadas, e os experimentos permitem ir além da constatação de que ``a CNN é melhor'' e explicar \emph{por que} ela é melhor nesta base.
+
+\begin{table}[!htbp]
+\centering
+\caption{Hipóteses e evidências.}
+\label{tab:hipoteses}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.9cm}}
+\toprule
+\textbf{Hipótese} & \textbf{Evidência} & \textbf{Resultado} \\
+\midrule
+H1: CNN supera a MLP com menos parâmetros &
+F1 de 0,873 contra 0,664, com 68$\times$ menos parâmetros; $p\approx10^{-6}$; pior semente da CNN acima da melhor da MLP. & Confirmada \\
+\addlinespace
+H2: mais capacidade não fecha a diferença &
+MLP linear (49 mil parâmetros) $\approx$ MLP de 13,2 milhões ($\approx0{,}67$); a menor CNN (5 mil) obtém 0,81. & Confirmada \\
+\addlinespace
+H3: MLP indiferente à permutação; CNN não &
+MLP: 0,661 $\to$ 0,657; CNN: 0,873 $\to$ 0,769. & Confirmada \\
+\addlinespace
+H4: CNN mais robusta e eficiente em dados &
+Translação de 25\%: CNN 0,92, MLP 0,59 de acurácia. CNN com 48 imagens (0,756) supera a MLP com 192 (0,661). & Confirmada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Por que a MLP fracassa.} A MLP não sofre de falta de capacidade (ela memoriza o treino), mas de falta de suposições adequadas. Ao achatar a imagem, ela trata cada posição como uma variável independente e precisa aprender, com apenas 192 exemplos, um peso para cada combinação de pixel e neurônio. O resultado é um classificador que, na prática, funciona como um molde linear de cores por posição: o desempenho da regressão logística é igual ao das MLPs profundas, os erros seguem a cor predominante e o desempenho cai quando as frutas mudam de lugar. As invariâncias que ela tem foram aprendidas a partir do aumento de dados e só valem dentro da faixa vista no treino.
+
+\textbf{Por que a CNN funciona.} A CNN parte de suposições que valem para fotos: padrões úteis são locais, aparecem em qualquer posição e a classe não depende de onde o objeto está. A permutação de pixels mostra que essas suposições contribuem de duas formas complementares. A localidade permite detectar texturas e formas (a casca da laranja, a curvatura da banana), o que vale cerca de 0,10 de F1. O compartilhamento de pesos com GAP transforma a imagem em um resumo de atributos locais independente da posição, eficiente em dados mesmo sem vizinhança, o que vale aproximadamente outros 0,11. Em conjunto, essas suposições reduzem o número de parâmetros em 68 vezes e permitem que a CNN aprenda mais com menos dados.
+
+\textbf{Vantagens reais da MLP.} A MLP não é inútil: ela é mais simples de implementar, cerca de 3 vezes mais rápida por época na CPU, converge em cerca de 10 épocas e não exige escolhas de arquitetura como tamanho de filtro, número de blocos e tipo de \emph{pooling}. Quando os dados não têm estrutura espacial (por exemplo, atributos tabulares), a ausência de viés espacial é a escolha correta. Como \emph{baseline} em imagens, ela cumpre bem seu papel: mostra quanto do desempenho se obtém sem nenhuma suposição espacial (cerca de 0,66 de F1, bem acima do acaso de 0,25 para quatro classes equilibradas), o que deixa explícito quanto é ganho com a arquitetura especializada.
+
+\textbf{Limitações.} Os resultados devem ser interpretados à luz das seguintes limitações:
+\begin{itemize}
+  \item \textbf{Base pequena.} Com 60 imagens de teste, cada acerto vale 1,7 ponto percentual de acurácia, e a classe \emph{misto} tem apenas 5 exemplos de teste e 4 de validação. Diferenças de poucos centésimos entre variantes não são conclusivas; a diferença entre MLP e CNN, de 0,21, é muito maior que essa incerteza.
+  \item \textbf{Variabilidade medida.} O desvio-padrão entre sementes captura a aleatoriedade do treino, mas não a da amostra de teste, pois todas as sementes usam o mesmo teste. Houve uma única divisão entre treino e validação; uma validação cruzada estratificada daria estimativas mais estáveis.
+  \item \textbf{Pré-processamento.} O redimensionamento quadrado distorce a razão de aspecto de 76\% das imagens, e o preenchimento por replicação da borda, usado no aumento de dados e no teste de translação, cria faixas artificiais nas bordas. As duas escolhas afetam igualmente os dois modelos, mas podem limitar o desempenho absoluto.
+  \item \textbf{Hiperparâmetros.} Não houve otimização sistemática de hiperparâmetros para cada modelo; a taxa de aprendizado, por exemplo, foi fixa por otimizador. É possível que uma MLP com regularização mais forte melhore um pouco, mas os resultados da varredura de arquitetura indicam que ela continuaria limitada ao patamar de um classificador linear.
+  \item \textbf{Medição de tempo.} Os tempos foram medidos em CPU e incluem a avaliação de treino e validação a cada época; em GPU, a diferença de custo entre convolução e camada densa seria diferente.
+\end{itemize}
+
+% =============================================================================
+\section{Conclusão}
+\label{sec:conclusao}
+
+Este trabalho teve como objetivo comparar uma rede densamente conectada (MLP) e uma rede convolucional (CNN), ambas treinadas do zero, na classificação de fotos de frutas em quatro classes, para avaliar como o viés indutivo espacial de cada arquitetura afeta o desempenho, a convergência e a generalização em uma base pequena e desbalanceada.
+
+Para isso, a base \emph{Fruit Images for Object Detection} foi convertida em um problema de classificação, com as imagens padronizadas em RGB de $64\times64$ pixels e normalizadas com estatísticas do treino. A MLP recebeu cada imagem achatada em um vetor de $12\,288$ valores, e a CNN recebeu o tensor $3\times64\times64$, de modo que a única diferença entre os modelos fosse a forma de processar a estrutura espacial. Com divisão estratificada entre treino e validação, teste mantido intocado, seleção do modelo pela perda de validação e múltiplas sementes, foram realizados 115 treinamentos, cobrindo a comparação principal e varreduras de arquitetura, otimizador, tamanho do lote, número de épocas, resolução, aumento de dados, permutação de pixels, quantidade de dados e translação. O referencial teórico orientou esses experimentos: a MLP não tem noção de vizinhança e é invariante a permutações fixas dos pixels, enquanto a CNN embute localidade, compartilhamento de pesos e equivariância à translação.
+
+Os resultados confirmaram as quatro hipóteses. A CNN obteve F1 macro de 0,873 contra 0,664 da MLP, com 68 vezes menos parâmetros e diferença estatisticamente significativa. A MLP mostrou-se limitada ao patamar de um classificador linear: aumentar camadas ou neurônios não melhorou o resultado, e suas curvas de aprendizado revelaram sobreajuste a partir da décima época. A MLP converge mais rápido e é cerca de 3 vezes mais barata por época, mas para um patamar inferior; a CNN supera esse patamar em apenas 5 épocas. A permutação de pixels foi indiferente para a MLP e custou cerca de 0,10 de F1 à CNN, que ainda assim continuou superior graças ao compartilhamento de pesos com agregação global. A CNN também foi robusta a translações de até 25\% do lado e superou a MLP usando apenas um quarto dos dados de treino. Otimizador e tamanho do lote alteraram principalmente a velocidade de convergência, com efeito pequeno sobre o desempenho final em comparação com a escolha da arquitetura.
+
+De forma geral, os resultados mostram que, em bases pequenas, escolher a arquitetura com o viés indutivo adequado vale mais do que aumentar a capacidade do modelo: as suposições corretas sobre a estrutura dos dados substituem parte dos exemplos que faltam. A MLP continua útil como referência e para dados sem estrutura espacial, mas não é a ferramenta apropriada para imagens. As conclusões são limitadas pelo tamanho da base (em especial, as 5 imagens de teste da classe \emph{misto}), pela divisão única entre treino e validação e pela ausência de ajuste de hiperparâmetros por modelo. Trabalhos futuros poderiam usar validação cruzada, preservar a razão de aspecto das imagens, comparar com descritores manuais (como histogramas de cor com SVM), testar bases maiores e usar técnicas de interpretabilidade para verificar quais regiões das imagens cada rede de fato utiliza.
+
+% =============================================================================
+\section{Transparência do uso de IA generativa}
+\label{sec:ia}
+
+Conforme as orientações da disciplina \cite{silva2026aula09}, declara-se o uso de IA generativa neste trabalho. Foi utilizado o Claude Code (modelo Claude Opus 5.5, da Anthropic), um assistente de programação executado no ambiente de desenvolvimento do grupo, com acesso aos arquivos do projeto. A ferramenta foi usada para:
+\begin{itemize}
+  \item implementar o código do projeto: leitura e pré-processamento das imagens, aumento de dados, modelos, laço de treino, definição e execução dos experimentos (\texttt{src/}, \texttt{run\_experiments.py}) e análise dos resultados (\texttt{analyze.py});
+  \item escrever os testes automatizados do pipeline (\texttt{tests/}), executar os 115 treinamentos e gerar as tabelas e figuras deste relatório (\texttt{relatorio/gerar\_figuras.py});
+  \item conferir a origem e a licença da base de dados e propor a estrutura deste texto de acordo com o modelo canônico da Aula~09;
+  \item redigir a versão inicial deste relatório, incluindo as interpretações dos resultados.
+\end{itemize}
+Várias decisões de projeto foram sugeridas pela ferramenta e precisam ser assumidas pelo grupo: o uso das quatro classes (incluindo \emph{misto}), a entropia cruzada ponderada, a resolução de $64\times64$ com redimensionamento direto, as arquiteturas de referência, o conjunto de varreduras, as sementes e o uso do F1 macro como métrica principal.
+
+Para reduzir o risco de erros, todos os números das tabelas foram gerados automaticamente a partir dos arquivos de resultado de cada execução, e o código inclui 17 testes que verificam propriedades do pipeline (ausência de vazamento entre treino e teste, divisão disjunta e estratificada, normalização com estatísticas só do treino, formatos de saída dos modelos, permutação de pixels bijetora e determinismo do treino). Seguindo as boas práticas apresentadas em aula, os integrantes assumem a responsabilidade pelas ideias e métodos, devem dominar o que o código e o texto executam e afirmam e declaram aqui, de forma transparente, o uso da ferramenta. \revisar{O grupo deve completar este parágrafo com o que de fato fez: por exemplo, como revisou e reexecutou o código, quais trechos do texto reescreveu e quais decisões alterou.}
+
+% =============================================================================
+\bibliography{referencias}
+
+% =============================================================================
+\appendix
+\section{Tabelas complementares}
+\label{ap:tabelas}
+
+\begin{table}[!htbp]
+\centering
+\begin{minipage}[t]{0.40\textwidth}
+\centering
+\captionof{table}{F1 macro no teste por orçamento de épocas (5 sementes).}
+\label{tab:orcamento}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rcc}
+\toprule
+$E$ & \textcolor{mlp}{\textbf{MLP}} & \textcolor{cnn}{\textbf{CNN}} \\
+\midrule
+\inputtab{tabelas/tab_orcamento.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\textwidth}
+\centering
+\captionof{table}{Reprodução dos experimentos (na raiz do projeto).}
+\label{tab:reproducao}
+\footnotesize
+\begin{tabular}{@{}l@{}}
+\toprule
+\texttt{pip install -r requirements.txt} \\
+\texttt{python -m unittest discover -s tests} \\
+\texttt{python run\_experiments.py} \quad (115 treinamentos) \\
+\texttt{python analyze.py} \\
+\texttt{python relatorio/gerar\_figuras.py} \\
+\texttt{tectonic -X compile relatorio/relatorio.tex} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Acurácia no teste sob translação da imagem (fração do lado; média das 4 direções e de 5 sementes).}
+\label{tab:translacao}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Modelo} & \textbf{0\%} & \textbf{5\%} & \textbf{10\%} & \textbf{15\%} & \textbf{20\%} & \textbf{25\%} \\
+\midrule
+\inputtab{tabelas/tab_translacao.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

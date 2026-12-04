@@ -1,0 +1,123 @@
+122 execuções no total, 0 já prontas, 122 a rodar (torch 2.15.0+cpu, 6 threads)
+[  1/122] main   MLP referência           seed=0 | test MSE=0.1781 MAE=0.3070 ganho=+0.444 | melhor época=  4 |    4.7s | total   0.1 min
+[  2/122] main   MLP referência           seed=1 | test MSE=0.1857 MAE=0.3161 ganho=+0.421 | melhor época=  5 |    4.5s | total   0.2 min
+[  3/122] main   MLP referência           seed=2 | test MSE=0.1826 MAE=0.3109 ganho=+0.430 | melhor época=  4 |    4.4s | total   0.3 min
+[  4/122] main   MLP referência           seed=3 | test MSE=0.1765 MAE=0.3056 ganho=+0.450 | melhor época=  3 |    4.5s | total   0.3 min
+[  5/122] main   MLP referência           seed=4 | test MSE=0.1797 MAE=0.3103 ganho=+0.439 | melhor época=  3 |    4.6s | total   0.4 min
+[  6/122] main   RNN referência           seed=0 | test MSE=0.1981 MAE=0.3315 ganho=+0.382 | melhor época= 10 |   25.2s | total   0.8 min
+[  7/122] main   RNN referência           seed=1 | test MSE=0.1942 MAE=0.3294 ganho=+0.394 | melhor época= 14 |   24.7s | total   1.3 min
+[  8/122] main   RNN referência           seed=2 | test MSE=0.1908 MAE=0.3249 ganho=+0.405 | melhor época=  4 |   25.1s | total   1.7 min
+[  9/122] main   RNN referência           seed=3 | test MSE=0.1950 MAE=0.3291 ganho=+0.392 | melhor época= 12 |   24.6s | total   2.1 min
+[ 10/122] main   RNN referência           seed=4 | test MSE=0.1904 MAE=0.3252 ganho=+0.406 | melhor época= 16 |   24.3s | total   2.5 min
+[ 11/122] cell   RNN RNN simples          seed=0 | test MSE=0.1821 MAE=0.3121 ganho=+0.432 | melhor época= 19 |   27.8s | total   3.0 min
+[ 12/122] cell   RNN RNN simples          seed=1 | test MSE=0.1909 MAE=0.3226 ganho=+0.404 | melhor época= 48 |   27.6s | total   3.5 min
+[ 13/122] cell   RNN RNN simples          seed=2 | test MSE=0.1929 MAE=0.3243 ganho=+0.398 | melhor época= 50 |   30.1s | total   4.0 min
+[ 14/122] cell   RNN GRU                  seed=0 | test MSE=0.1789 MAE=0.3088 ganho=+0.442 | melhor época= 23 |   81.2s | total   5.4 min
+[ 15/122] cell   RNN GRU                  seed=1 | test MSE=0.1917 MAE=0.3239 ganho=+0.402 | melhor época= 13 |   82.2s | total   6.8 min
+[ 16/122] cell   RNN GRU                  seed=2 | test MSE=0.1878 MAE=0.3192 ganho=+0.414 | melhor época= 15 |   81.2s | total   8.2 min
+[ 17/122] arch   MLP [] (linear)          seed=0 | test MSE=0.1790 MAE=0.3080 ganho=+0.441 | melhor época= 40 |    1.8s | total   8.2 min
+[ 18/122] arch   MLP [] (linear)          seed=1 | test MSE=0.1801 MAE=0.3094 ganho=+0.438 | melhor época= 49 |    1.8s | total   8.2 min
+[ 19/122] arch   MLP [] (linear)          seed=2 | test MSE=0.1753 MAE=0.3036 ganho=+0.453 | melhor época= 14 |    1.8s | total   8.3 min
+[ 20/122] arch   MLP [32]                 seed=0 | test MSE=0.1808 MAE=0.3095 ganho=+0.436 | melhor época=  6 |    2.9s | total   8.3 min
+[ 21/122] arch   MLP [32]                 seed=1 | test MSE=0.1775 MAE=0.3053 ganho=+0.446 | melhor época=  7 |    2.8s | total   8.4 min
+[ 22/122] arch   MLP [32]                 seed=2 | test MSE=0.1802 MAE=0.3098 ganho=+0.438 | melhor época=  8 |    2.9s | total   8.4 min
+[ 23/122] arch   MLP [128]                seed=0 | test MSE=0.1793 MAE=0.3069 ganho=+0.441 | melhor época=  4 |    3.4s | total   8.5 min
+[ 24/122] arch   MLP [128]                seed=1 | test MSE=0.1776 MAE=0.3061 ganho=+0.446 | melhor época=  5 |    3.4s | total   8.5 min
+[ 25/122] arch   MLP [128]                seed=2 | test MSE=0.1776 MAE=0.3062 ganho=+0.446 | melhor época=  4 |    3.4s | total   8.6 min
+[ 26/122] arch   MLP [256,128,64]         seed=0 | test MSE=0.1802 MAE=0.3093 ganho=+0.438 | melhor época=  4 |    6.8s | total   8.7 min
+[ 27/122] arch   MLP [256,128,64]         seed=1 | test MSE=0.1817 MAE=0.3114 ganho=+0.433 | melhor época=  4 |    6.9s | total   8.8 min
+[ 28/122] arch   MLP [256,128,64]         seed=2 | test MSE=0.1795 MAE=0.3088 ganho=+0.440 | melhor época=  3 |    6.7s | total   8.9 min
+[ 29/122] arch   RNN 16 un.               seed=0 | test MSE=0.2051 MAE=0.3420 ganho=+0.360 | melhor época= 30 |    9.9s | total   9.1 min
+[ 30/122] arch   RNN 16 un.               seed=1 | test MSE=0.2054 MAE=0.3440 ganho=+0.359 | melhor época= 39 |    9.8s | total   9.3 min
+[ 31/122] arch   RNN 16 un.               seed=2 | test MSE=0.2078 MAE=0.3454 ganho=+0.352 | melhor época= 26 |    9.9s | total   9.4 min
+[ 32/122] arch   RNN 32 un.               seed=0 | test MSE=0.2051 MAE=0.3407 ganho=+0.360 | melhor época= 15 |   13.1s | total   9.7 min
+[ 33/122] arch   RNN 32 un.               seed=1 | test MSE=0.1997 MAE=0.3348 ganho=+0.377 | melhor época= 13 |   13.0s | total   9.9 min
+[ 34/122] arch   RNN 32 un.               seed=2 | test MSE=0.2001 MAE=0.3354 ganho=+0.376 | melhor época=  4 |   13.2s | total  10.1 min
+[ 35/122] arch   RNN 128 un.              seed=0 | test MSE=0.2003 MAE=0.3343 ganho=+0.375 | melhor época=  6 |   53.6s | total  11.0 min
+[ 36/122] arch   RNN 128 un.              seed=1 | test MSE=0.1916 MAE=0.3245 ganho=+0.402 | melhor época= 10 |   51.5s | total  11.9 min
+[ 37/122] arch   RNN 128 un.              seed=2 | test MSE=0.1878 MAE=0.3204 ganho=+0.414 | melhor época=  4 |   46.4s | total  12.7 min
+[ 38/122] arch   RNN 64 un. x2 camadas    seed=0 | test MSE=0.1956 MAE=0.3294 ganho=+0.390 | melhor época= 10 |   54.7s | total  13.6 min
+[ 39/122] arch   RNN 64 un. x2 camadas    seed=1 | test MSE=0.2006 MAE=0.3355 ganho=+0.374 | melhor época= 10 |   63.9s | total  14.7 min
+[ 40/122] arch   RNN 64 un. x2 camadas    seed=2 | test MSE=0.1981 MAE=0.3322 ganho=+0.382 | melhor época=  8 |   59.8s | total  15.8 min
+[ 41/122] optim  MLP sgd                  seed=0 | test MSE=0.1755 MAE=0.3044 ganho=+0.453 | melhor época= 38 |    3.2s | total  15.8 min
+[ 42/122] optim  MLP sgd                  seed=1 | test MSE=0.1774 MAE=0.3065 ganho=+0.447 | melhor época= 31 |    3.1s | total  15.9 min
+[ 43/122] optim  MLP sgd                  seed=2 | test MSE=0.1798 MAE=0.3078 ganho=+0.439 | melhor época= 33 |    3.1s | total  15.9 min
+[ 44/122] optim  MLP sgdm                 seed=0 | test MSE=0.1748 MAE=0.3041 ganho=+0.455 | melhor época=  4 |    3.2s | total  16.0 min
+[ 45/122] optim  MLP sgdm                 seed=1 | test MSE=0.1783 MAE=0.3076 ganho=+0.444 | melhor época=  5 |    3.3s | total  16.0 min
+[ 46/122] optim  MLP sgdm                 seed=2 | test MSE=0.1811 MAE=0.3105 ganho=+0.435 | melhor época=  4 |    3.4s | total  16.1 min
+[ 47/122] optim  MLP rmsprop              seed=0 | test MSE=0.1885 MAE=0.3175 ganho=+0.412 | melhor época=  6 |    3.6s | total  16.1 min
+[ 48/122] optim  MLP rmsprop              seed=1 | test MSE=0.1754 MAE=0.3047 ganho=+0.453 | melhor época=  3 |    3.8s | total  16.2 min
+[ 49/122] optim  MLP rmsprop              seed=2 | test MSE=0.1858 MAE=0.3156 ganho=+0.420 | melhor época=  4 |    3.6s | total  16.3 min
+[ 50/122] optim  RNN sgd                  seed=0 | test MSE=0.1998 MAE=0.3341 ganho=+0.377 | melhor época= 32 |   19.2s | total  16.6 min
+[ 51/122] optim  RNN sgd                  seed=1 | test MSE=0.1974 MAE=0.3316 ganho=+0.384 | melhor época= 48 |   19.2s | total  16.9 min
+[ 52/122] optim  RNN sgd                  seed=2 | test MSE=0.1946 MAE=0.3286 ganho=+0.393 | melhor época= 55 |   20.0s | total  17.3 min
+[ 53/122] optim  RNN sgdm                 seed=0 | test MSE=0.1966 MAE=0.3307 ganho=+0.387 | melhor época=  9 |   20.6s | total  17.6 min
+[ 54/122] optim  RNN sgdm                 seed=1 | test MSE=0.1938 MAE=0.3277 ganho=+0.395 | melhor época= 13 |   23.2s | total  18.0 min
+[ 55/122] optim  RNN sgdm                 seed=2 | test MSE=0.1990 MAE=0.3336 ganho=+0.379 | melhor época= 13 |   21.2s | total  18.4 min
+[ 56/122] optim  RNN rmsprop              seed=0 | test MSE=0.1984 MAE=0.3322 ganho=+0.381 | melhor época=  6 |   22.5s | total  18.8 min
+[ 57/122] optim  RNN rmsprop              seed=1 | test MSE=0.1915 MAE=0.3250 ganho=+0.403 | melhor época=  4 |   22.3s | total  19.1 min
+[ 58/122] optim  RNN rmsprop              seed=2 | test MSE=0.1907 MAE=0.3239 ganho=+0.405 | melhor época=  8 |   23.0s | total  19.5 min
+[ 59/122] batch  MLP 16                   seed=0 | test MSE=0.1855 MAE=0.3138 ganho=+0.421 | melhor época=  4 |   13.7s | total  19.8 min
+[ 60/122] batch  MLP 16                   seed=1 | test MSE=0.1791 MAE=0.3077 ganho=+0.441 | melhor época=  3 |   13.5s | total  20.0 min
+[ 61/122] batch  MLP 16                   seed=2 | test MSE=0.1733 MAE=0.3038 ganho=+0.459 | melhor época=  1 |   14.0s | total  20.2 min
+[ 62/122] batch  MLP 32                   seed=0 | test MSE=0.1818 MAE=0.3113 ganho=+0.433 | melhor época=  4 |    7.1s | total  20.3 min
+[ 63/122] batch  MLP 32                   seed=1 | test MSE=0.1741 MAE=0.3028 ganho=+0.457 | melhor época=  2 |    7.0s | total  20.5 min
+[ 64/122] batch  MLP 32                   seed=2 | test MSE=0.1815 MAE=0.3096 ganho=+0.434 | melhor época=  3 |    7.0s | total  20.6 min
+[ 65/122] batch  MLP 128                  seed=0 | test MSE=0.1766 MAE=0.3049 ganho=+0.449 | melhor época=  5 |    2.4s | total  20.6 min
+[ 66/122] batch  MLP 128                  seed=1 | test MSE=0.1754 MAE=0.3048 ganho=+0.453 | melhor época=  3 |    2.4s | total  20.7 min
+[ 67/122] batch  MLP 128                  seed=2 | test MSE=0.1806 MAE=0.3085 ganho=+0.436 | melhor época=  4 |    2.3s | total  20.7 min
+[ 68/122] batch  RNN 16                   seed=0 | test MSE=0.1988 MAE=0.3329 ganho=+0.380 | melhor época=  5 |   38.4s | total  21.4 min
+[ 69/122] batch  RNN 16                   seed=1 | test MSE=0.1953 MAE=0.3281 ganho=+0.391 | melhor época=  4 |   43.9s | total  22.1 min
+[ 70/122] batch  RNN 16                   seed=2 | test MSE=0.1930 MAE=0.3269 ganho=+0.398 | melhor época=  4 |   42.8s | total  22.8 min
+[ 71/122] batch  RNN 32                   seed=0 | test MSE=0.2011 MAE=0.3350 ganho=+0.373 | melhor época= 10 |   30.9s | total  23.3 min
+[ 72/122] batch  RNN 32                   seed=1 | test MSE=0.2001 MAE=0.3353 ganho=+0.376 | melhor época= 10 |   31.3s | total  23.9 min
+[ 73/122] batch  RNN 32                   seed=2 | test MSE=0.1903 MAE=0.3236 ganho=+0.406 | melhor época=  8 |   31.2s | total  24.4 min
+[ 74/122] batch  RNN 128                  seed=0 | test MSE=0.1929 MAE=0.3267 ganho=+0.398 | melhor época= 16 |   22.0s | total  24.8 min
+[ 75/122] batch  RNN 128                  seed=1 | test MSE=0.1919 MAE=0.3253 ganho=+0.401 | melhor época= 12 |   19.3s | total  25.1 min
+[ 76/122] batch  RNN 128                  seed=2 | test MSE=0.1986 MAE=0.3331 ganho=+0.381 | melhor época= 13 |   19.4s | total  25.5 min
+[ 77/122] window MLP L=5                  seed=0 | test MSE=0.2054 MAE=0.3358 ganho=+0.359 | melhor época=  5 |    3.8s | total  25.5 min
+[ 78/122] window MLP L=5                  seed=1 | test MSE=0.2059 MAE=0.3361 ganho=+0.358 | melhor época= 11 |    3.9s | total  25.6 min
+[ 79/122] window MLP L=5                  seed=2 | test MSE=0.2166 MAE=0.3482 ganho=+0.324 | melhor época=  4 |    3.8s | total  25.6 min
+[ 80/122] window MLP L=20                 seed=0 | test MSE=0.1903 MAE=0.3232 ganho=+0.406 | melhor época=  1 |    3.8s | total  25.7 min
+[ 81/122] window MLP L=20                 seed=1 | test MSE=0.1746 MAE=0.3071 ganho=+0.455 | melhor época=  2 |    3.9s | total  25.8 min
+[ 82/122] window MLP L=20                 seed=2 | test MSE=0.1840 MAE=0.3153 ganho=+0.426 | melhor época=  4 |    3.8s | total  25.8 min
+[ 83/122] window MLP L=120                seed=0 | test MSE=0.1896 MAE=0.3194 ganho=+0.409 | melhor época=  3 |    4.2s | total  25.9 min
+[ 84/122] window MLP L=120                seed=1 | test MSE=0.1768 MAE=0.3053 ganho=+0.448 | melhor época=  2 |    4.3s | total  26.0 min
+[ 85/122] window MLP L=120                seed=2 | test MSE=0.1769 MAE=0.3052 ganho=+0.448 | melhor época=  2 |    4.9s | total  26.1 min
+[ 86/122] window MLP L=250                seed=0 | test MSE=0.1867 MAE=0.3161 ganho=+0.418 | melhor época=  3 |    5.2s | total  26.2 min
+[ 87/122] window MLP L=250                seed=1 | test MSE=0.1768 MAE=0.3044 ganho=+0.449 | melhor época=  2 |    5.0s | total  26.2 min
+[ 88/122] window MLP L=250                seed=2 | test MSE=0.1761 MAE=0.3046 ganho=+0.451 | melhor época=  2 |    4.6s | total  26.3 min
+[ 89/122] window RNN L=5                  seed=0 | test MSE=0.2063 MAE=0.3382 ganho=+0.356 | melhor época= 10 |    6.0s | total  26.4 min
+[ 90/122] window RNN L=5                  seed=1 | test MSE=0.2075 MAE=0.3396 ganho=+0.353 | melhor época= 11 |    5.9s | total  26.5 min
+[ 91/122] window RNN L=5                  seed=2 | test MSE=0.2121 MAE=0.3451 ganho=+0.338 | melhor época=  4 |    5.8s | total  26.6 min
+[ 92/122] window RNN L=20                 seed=0 | test MSE=0.1903 MAE=0.3242 ganho=+0.406 | melhor época=  6 |    9.3s | total  26.8 min
+[ 93/122] window RNN L=20                 seed=1 | test MSE=0.1896 MAE=0.3230 ganho=+0.409 | melhor época=  2 |    9.4s | total  26.9 min
+[ 94/122] window RNN L=20                 seed=2 | test MSE=0.1871 MAE=0.3208 ganho=+0.416 | melhor época=  4 |    9.9s | total  27.1 min
+[ 95/122] window RNN L=120                seed=0 | test MSE=0.1979 MAE=0.3314 ganho=+0.382 | melhor época= 10 |   46.1s | total  27.9 min
+[ 96/122] window RNN L=120                seed=1 | test MSE=0.1969 MAE=0.3316 ganho=+0.386 | melhor época= 14 |   42.0s | total  28.6 min
+[ 97/122] window RNN L=120                seed=2 | test MSE=0.1908 MAE=0.3248 ganho=+0.405 | melhor época=  4 |   44.1s | total  29.4 min
+[ 98/122] window RNN L=250                seed=0 | test MSE=0.1980 MAE=0.3315 ganho=+0.382 | melhor época= 10 |   86.9s | total  30.9 min
+[ 99/122] window RNN L=250                seed=1 | test MSE=0.1970 MAE=0.3317 ganho=+0.386 | melhor época= 14 |   84.3s | total  32.3 min
+[100/122] window RNN L=250                seed=2 | test MSE=0.1908 MAE=0.3248 ganho=+0.405 | melhor época=  4 |   79.4s | total  33.7 min
+[101/122] perm   MLP permutado            seed=0 | test MSE=0.1771 MAE=0.3052 ganho=+0.448 | melhor época=  4 |    4.0s | total  33.7 min
+[102/122] perm   MLP permutado            seed=1 | test MSE=0.1782 MAE=0.3066 ganho=+0.444 | melhor época=  3 |    3.9s | total  33.8 min
+[103/122] perm   MLP permutado            seed=2 | test MSE=0.1804 MAE=0.3091 ganho=+0.437 | melhor época=  4 |    4.0s | total  33.9 min
+[104/122] perm   RNN permutado            seed=0 | test MSE=0.1937 MAE=0.3299 ganho=+0.396 | melhor época= 24 |   22.5s | total  34.3 min
+[105/122] perm   RNN permutado            seed=1 | test MSE=0.1952 MAE=0.3319 ganho=+0.391 | melhor época= 17 |   26.1s | total  34.7 min
+[106/122] perm   RNN permutado            seed=2 | test MSE=0.1908 MAE=0.3269 ganho=+0.405 | melhor época= 60 |   24.2s | total  35.1 min
+[107/122] feat   MLP só retorno           seed=0 | test MSE=0.2543 MAE=0.3934 ganho=+0.207 | melhor época=  5 |    4.0s | total  35.2 min
+[108/122] feat   MLP só retorno           seed=1 | test MSE=0.2536 MAE=0.3919 ganho=+0.209 | melhor época=  5 |    3.8s | total  35.2 min
+[109/122] feat   MLP só retorno           seed=2 | test MSE=0.2605 MAE=0.3996 ganho=+0.187 | melhor época=  4 |    3.8s | total  35.3 min
+[110/122] feat   RNN só retorno           seed=0 | test MSE=0.2363 MAE=0.3751 ganho=+0.263 | melhor época= 12 |   22.2s | total  35.7 min
+[111/122] feat   RNN só retorno           seed=1 | test MSE=0.2335 MAE=0.3715 ganho=+0.272 | melhor época=  5 |   24.7s | total  36.1 min
+[112/122] feat   RNN só retorno           seed=2 | test MSE=0.2206 MAE=0.3577 ganho=+0.312 | melhor época=  8 |   23.2s | total  36.5 min
+[113/122] ret    MLP referência           seed=0 | test MSE=1.3389 MAE=0.8056 ganho=-0.010 | melhor época=  1 |    4.4s | total  36.6 min
+[114/122] ret    MLP referência           seed=1 | test MSE=1.3336 MAE=0.8051 ganho=-0.006 | melhor época=  1 |    4.4s | total  36.7 min
+[115/122] ret    MLP referência           seed=2 | test MSE=1.3321 MAE=0.8034 ganho=-0.005 | melhor época=  1 |    4.5s | total  36.7 min
+[116/122] ret    MLP referência           seed=3 | test MSE=1.3336 MAE=0.8023 ganho=-0.006 | melhor época=  1 |    4.5s | total  36.8 min
+[117/122] ret    MLP referência           seed=4 | test MSE=1.3561 MAE=0.8107 ganho=-0.023 | melhor época=  1 |    4.4s | total  36.9 min
+[118/122] ret    RNN referência           seed=0 | test MSE=1.3280 MAE=0.8003 ganho=-0.002 | melhor época=  1 |   24.1s | total  37.3 min
+[119/122] ret    RNN referência           seed=1 | test MSE=1.3254 MAE=0.8010 ganho=+0.000 | melhor época=  1 |   25.3s | total  37.7 min
+[120/122] ret    RNN referência           seed=2 | test MSE=1.3373 MAE=0.8008 ganho=-0.009 | melhor época= 23 |   25.0s | total  38.2 min
+[121/122] ret    RNN referência           seed=3 | test MSE=1.3266 MAE=0.8014 ganho=-0.001 | melhor época=  3 |   24.0s | total  38.6 min
+[122/122] ret    RNN referência           seed=4 | test MSE=1.3299 MAE=0.8015 ganho=-0.003 | melhor época=  1 |   24.6s | total  39.0 min
