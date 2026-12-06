@@ -3,12 +3,10 @@
 **Cenário A (visão computacional).** Comparação entre uma rede densa (MLP, *baseline*) e uma rede
 convolucional (CNN), ambas construídas e treinadas do zero em PyTorch, sem modelos pré-treinados.
 
-O **Cenário B** (séries temporais do Ibovespa, MLP vs. LSTM) fica na pasta
-[`cenario_b/`](cenario_b/README.md), com código, dados, testes e resultados próprios.
-
 ## Base de dados
 
-*Fruit Images for Object Detection* (Kaggle): 300 fotos JPEG em 4 classes, com o rótulo no nome do
+[*Fruit Images for Object Detection*](https://www.kaggle.com/datasets/mbkinaci/fruit-images-for-object-detection)
+(Kaggle, licença CC0, domínio público): 300 fotos JPEG em 4 classes, com o rótulo no nome do
 arquivo (`apple_12.jpg`). Os arquivos `.xml` (caixas delimitadoras no formato Pascal VOC) não são
 usados, porque a tarefa aqui é de classificação.
 
@@ -19,8 +17,16 @@ usados, porque a tarefa aqui é de classificação.
 | misto (`mixed`, várias frutas) | 20 | 5 |
 | laranja (`orange`) | 72 | 18 |
 
-Os dados devem estar em `cenarioBdataset/train_zip/train` e `cenarioBdataset/test_zip/test`
-(os caminhos ficam em `src/config.py`).
+Os dados ficam na pasta `dados/`, com a mesma estrutura do arquivo do Kaggle:
+
+```
+dados/train_zip/train/   240 imagens (.jpg) e anotações (.xml)
+dados/test_zip/test/      60 imagens (.jpg) e anotações (.xml)
+```
+
+Para obter a base do zero: abra o link acima, clique em *Download* (é preciso ter uma conta no
+Kaggle) e extraia o arquivo baixado dentro de `dados/`, de modo que existam as pastas
+`dados/train_zip/train` e `dados/test_zip/test`. Os caminhos ficam em `src/config.py`.
 
 ## Como executar
 
@@ -65,7 +71,7 @@ run_experiments.py   execução dos experimentos
 analyze.py           figuras, tabelas e resumo
 tests/               testes do pipeline
 relatorio/           artigo final (LaTeX): relatorio.tex, referencias.bib, figuras e tabelas
-cenario_b/           Cenário B (Ibovespa, MLP vs. LSTM)
+dados/               base de imagens (ver "Base de dados")
 ```
 
 ## Relatório
