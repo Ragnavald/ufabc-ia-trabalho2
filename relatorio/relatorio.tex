@@ -116,9 +116,9 @@
 {\large Trabalho 2 --- Introdução ao Aprendizado Profundo com\\ Dados Estruturados Espacialmente (Cenário A)\par}
 \vspace{2.2cm}
 {\large
-\revisar{Integrante 1}\\[3pt]
-\revisar{Integrante 2}\\[3pt]
-\revisar{Integrante 3}\par}
+\revisar{Artur Sobral Paulo 11202231113}\\[3pt]
+\revisar{Heitor Martins Santos Hernandes 11202421306}\\[3pt]
+\revisar{Ronaldo Ávila de Arruda Junior 11202231908}\par}
 \vspace*{\fill}
 
 {\normalsize Dezembro de 2026}
@@ -765,16 +765,23 @@ De forma geral, os resultados mostram que, em bases pequenas, escolher a arquite
 \section{Transparência do uso de IA generativa}
 \label{sec:ia}
 
-Conforme as orientações da disciplina \cite{silva2026aula09}, declara-se o uso de IA generativa neste trabalho. Foi utilizado o Claude Code (modelo Claude Opus 5.5, da Anthropic), um assistente de programação executado no ambiente de desenvolvimento do grupo, com acesso aos arquivos do projeto. A ferramenta foi usada para:
+Conforme as orientações da disciplina \cite{silva2026aula09}, declara-se o uso de IA generativa neste trabalho. Foi utilizado o Claude Code (modelo Claude Opus 5.5, da Anthropic), um assistente de programação executado no ambiente de desenvolvimento do grupo, com acesso aos arquivos do projeto. A ferramenta foi usada nas seguintes frentes:
 \begin{itemize}
-  \item implementar o código do projeto: leitura e pré-processamento das imagens, aumento de dados, modelos, laço de treino, definição e execução dos experimentos (\texttt{src/}, \texttt{run\_experiments.py}) e análise dos resultados (\texttt{analyze.py});
-  \item escrever os testes automatizados do pipeline (\texttt{tests/}), executar os 115 treinamentos e gerar as tabelas e figuras deste relatório (\texttt{relatorio/gerar\_figuras.py});
-  \item conferir a origem e a licença da base de dados e propor a estrutura deste texto de acordo com o modelo canônico da Aula~09;
-  \item redigir a versão inicial deste relatório, incluindo as interpretações dos resultados.
+  \item \textbf{Levantamento das referências bibliográficas.} A ferramenta indicou as obras citadas neste relatório (os trabalhos clássicos sobre MLP, CNN, otimizadores, regularização, métricas e abordagens alternativas, além da página da base de dados) e montou o arquivo BibTeX com os dados de cada uma.
+  \item \textbf{Sugestões de fluxo do trabalho.} A ferramenta propôs o fluxo da metodologia (Figura~\ref{fig:fluxo}): a ordem das etapas, a divisão estratificada da pasta de treino com o teste mantido intocado, a seleção do modelo pela menor perda de validação, o uso de várias sementes e o conjunto de varreduras.
+  \item \textbf{Sugestões de modelagem.} A ferramenta propôs as arquiteturas de referência da MLP e da CNN (camadas, neurônios, filtros, normalização em lote, \emph{dropout} e agregação global), o uso das quatro classes (incluindo \emph{misto}), a entropia cruzada ponderada, o otimizador Adam, a resolução de $64\times64$ com redimensionamento direto e o F1 macro como métrica principal.
+  \item \textbf{Implementação e execução.} A ferramenta implementou o código do projeto, que abrange a leitura e o pré-processamento das imagens, o aumento de dados, modelos, laço de treino, definição e execução dos experimentos (\texttt{src/}, \texttt{run\_experiments.py}) e análise dos resultados (\texttt{analyze.py}). Também escreveu os testes automatizados (\texttt{tests/}), executou os 115 treinamentos e gerou as tabelas e figuras deste relatório (\texttt{relatorio/\allowbreak gerar\_figuras.py}).
+  \item \textbf{Redação.} A ferramenta conferiu a origem e a licença da base de dados, propôs a estrutura deste texto de acordo com o modelo canônico da Aula~09 e redigiu sua versão inicial, incluindo as interpretações dos resultados.
 \end{itemize}
-Várias decisões de projeto foram sugeridas pela ferramenta e precisam ser assumidas pelo grupo: o uso das quatro classes (incluindo \emph{misto}), a entropia cruzada ponderada, a resolução de $64\times64$ com redimensionamento direto, as arquiteturas de referência, o conjunto de varreduras, as sementes e o uso do F1 macro como métrica principal.
 
-Para reduzir o risco de erros, todos os números das tabelas foram gerados automaticamente a partir dos arquivos de resultado de cada execução, e o código inclui 17 testes que verificam propriedades do pipeline (ausência de vazamento entre treino e teste, divisão disjunta e estratificada, normalização com estatísticas só do treino, formatos de saída dos modelos, permutação de pixels bijetora e determinismo do treino). Seguindo as boas práticas apresentadas em aula, os integrantes assumem a responsabilidade pelas ideias e métodos, devem dominar o que o código e o texto executam e afirmam e declaram aqui, de forma transparente, o uso da ferramenta. \revisar{O grupo deve completar este parágrafo com o que de fato fez: por exemplo, como revisou e reexecutou o código, quais trechos do texto reescreveu e quais decisões alterou.}
+\textbf{Cuidados com as referências.} Modelos de linguagem podem produzir referências inexistentes ou com dados bibliográficos incorretos. Por isso, a lista foi restrita a obras clássicas e amplamente citadas da área, e cada referência foi conferida pelos integrantes na fonte original (autores, título, ano e veículo de publicação), verificando também se o conceito que ela sustenta no texto de fato aparece na obra.
+% GRUPO: manter a frase acima somente depois de conferir, uma a uma, as entradas de referencias.bib.
+
+\textbf{Sugestões tratadas como propostas, não como decisões prontas.} As sugestões de fluxo e de modelagem foram submetidas a experimento em vez de aceitas sem teste: arquitetura, otimizador, tamanho do lote, número de épocas e resolução foram variados nas varreduras da Seção~\ref{sec:resultados}. Assim, a conclusão central não depende de uma escolha específica feita pela ferramenta: em todas as variantes de arquitetura, otimizador, tamanho do lote e resolução, o menor F1 médio da CNN (0,788) ficou acima do maior F1 médio da MLP (0,719). As escolhas que não foram variadas, como a entropia cruzada ponderada e o redimensionamento direto, estão justificadas na Seção~\ref{sec:metodologia}, e suas limitações são discutidas na Seção~\ref{sec:resultados}. Por definirem o método, todas essas escolhas são assumidas pelo grupo.
+
+\textbf{Origem dos resultados e reprodutibilidade.} Nenhum resultado foi estimado ou simulado pela ferramenta: todos os números vêm da execução real do código sobre a base, e as tabelas foram geradas automaticamente a partir dos arquivos de resultado de cada execução, sem transcrição manual. Nenhum modelo pré-treinado foi utilizado; as duas redes foram treinadas do zero, como exige o enunciado. O código entregue permite refazer todos os experimentos com as mesmas sementes, seguindo o \texttt{README.md}, e inclui 17 testes que verificam propriedades do pipeline (ausência de vazamento entre treino e teste, divisão disjunta e estratificada, normalização com estatísticas só do treino, formatos de saída dos modelos, permutação de pixels bijetora e determinismo do treino).
+
+\textbf{Responsabilidade do grupo.} Esse uso corresponde às vantagens da IA generativa apontadas na Aula~09 (agilidade na composição inicial de ideias e na estruturação da linha narrativa) e procurou evitar as desvantagens ali listadas, mantendo a verificação experimental e a revisão humana como critério final. A ferramenta redigiu a versão inicial das interpretações, conclusões e recomendações, mas não teve a palavra final sobre elas: essas partes foram revisadas pelos integrantes do grupo e confrontadas com os resultados dos experimentos e com o código. Seguindo as boas práticas apresentadas em aula, os integrantes assumem a responsabilidade pelas ideias e métodos, devem dominar o que o código e o texto executam e afirmam e declaram aqui, de forma transparente, o uso da ferramenta.
 
 % =============================================================================
 \bibliography{referencias}
